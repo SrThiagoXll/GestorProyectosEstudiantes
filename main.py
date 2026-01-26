@@ -1,0 +1,183 @@
+import customtkinter as ctk
+from pantallas.Crear_Tarea import CrearTareaView
+from pantallas.Crear_Usuario import CrearUsuarioView
+from pantallas.json.utilidades_json import cargar_proyectos
+from pantallas.proyecto_view import ProyectosView
+from pantallas.TareasView import Tareas_View
+from pantallas.LoginView import LoginView
+
+# Configuración global
+ctk.set_appearance_mode("light")
+ctk.set_default_color_theme("green")
+
+
+class MainView(ctk.CTk):
+
+    def __init__(self):
+        super().__init__()
+
+        self.title("Gestor Académico de Proyectos")
+        self.geometry("900x600")
+        self.minsize(900, 600)
+
+        # Lista central de proyectos
+        self.proyectos = cargar_proyectos()
+
+        self.usuarios = []
+
+        # Grid principal
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
+
+        self.create_content()
+
+        self.show_login()
+
+    def login_ok(self, usuario):
+        self.usuario_actual = usuario
+
+        self.create_sidebar()        
+        self.show_home()
+
+    def abrir_proyecto(self, proyecto):
+        self.proyecto_actual = proyecto
+        self.show_tareas(proyecto)
+
+    def create_sidebar(self):
+        self.sidebar = ctk.CTkFrame(self, width=200, corner_radius=0,fg_color="#FCC6BB")
+        self.sidebar.grid(row=0, column=0, sticky="ns")
+
+        self.sidebar.grid_rowconfigure(5, weight=1)
+
+        title = ctk.CTkLabel(
+            self.sidebar,
+            text="🎓 Proyectos\nAcadémicos",
+            font=ctk.CTkFont(size=18, weight="bold")
+        )
+        title.grid(row=0, column=0, padx=20, pady=(20, 30))
+
+        self.btn_proyectos = ctk.CTkButton(
+            self.sidebar, text="📁 Proyectos",
+            command=self.show_proyectos,
+            fg_color="#F87C63",
+            hover_color="#F4320B"
+        )
+        self.btn_proyectos.grid(row=3, column=0, padx=20, pady=10)        
+
+        self.btn_reportes = ctk.CTkButton(
+            self.sidebar, text="📊 Reportes",
+            command=self.show_reportes,
+            fg_color="#F87C63",
+            hover_color="#F4320B"
+        )
+        self.btn_reportes.grid(row=2, column=0, padx=20, pady=10)
+
+        self.btn_perfil = ctk.CTkButton(
+            self.sidebar, text="👤 Perfil",
+            command=self.show_perfil,
+            fg_color="#F87C63",
+            hover_color="#F4320B"
+        )
+        self.btn_perfil.grid(row=1, column=0, padx=20, pady=10)
+
+    def create_content(self):
+        self.content = ctk.CTkFrame(self)
+        self.content.grid(row=0, column=1, sticky="nsew")
+
+        self.show_proyectos()
+
+    def clear_content(self):
+        for widget in self.content.winfo_children():
+            widget.destroy()
+
+    # ================= VISTAS =================
+
+    def show_home(self):
+        self.clear_content()
+
+        title = ctk.CTkLabel(
+            self.content,
+            text="Bienvenido al Gestor Académico",
+            font=ctk.CTkFont(size=24, weight="bold")
+        )
+        title.pack(pady=40)
+
+        subtitle = ctk.CTkLabel(
+            self.content,
+            text="Organiza proyectos universitarios y evidencia el trabajo en equipo",
+            font=ctk.CTkFont(size=14)
+        )
+        subtitle.pack(pady=10)
+
+    def show_proyectos(self):
+        self.clear_content()
+
+        ProyectosView(
+            parent=self.content,       
+            proyectos = self.proyectos,
+            show_tareas_callback=self.show_tareas
+        )  
+
+    def show_reportes(self):
+        self.clear_content()
+
+        title = ctk.CTkLabel(
+            self.content,
+            text="📊 Reportes de Participación",
+            font=ctk.CTkFont(size=22, weight="bold")
+        )
+        title.pack(pady=20)
+
+    def show_perfil(self):
+        self.clear_content()
+
+        title = ctk.CTkLabel(
+            self.content,
+            text="👤 Mi Perfil",
+            font=ctk.CTkFont(size=22, weight="bold")
+        )
+        title.pack(pady=20)
+
+    def show_tareas(self, proyecto,tarea=None):
+        self.clear_content()
+        Tareas_View(
+            parent=self.content,
+            proyecto=proyecto,
+            proyectos=self.proyectos,
+            callback_volver=self.show_proyectos,
+            callback_crear_tarea=self.crear_tarea,
+            tarea=tarea
+        )
+
+    def show_login(self):
+        self.clear_content()
+
+        LoginView(
+            parent=self.content,
+            callback_login_ok=self.login_ok,
+            callback_registro=self.show_registro
+        )
+
+    def show_registro(self):
+        self.clear_content()
+
+        CrearUsuarioView(
+            parent=self.content,
+            usuarios=self.usuarios,
+            callback_volver=self.show_login
+        )
+
+    def crear_tarea(self, proyecto):
+        self.clear_content()
+
+        CrearTareaView(
+            parent=self.content,
+            proyecto=proyecto,
+            proyectos=self.proyectos,
+            callback_volver=lambda: self.show_tareas(proyecto)
+            # 👈 NO pasas tarea (es nueva)
+        )
+
+if __name__ == "__main__":
+    app = MainView()
+    app.mainloop()

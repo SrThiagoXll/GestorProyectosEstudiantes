@@ -1,0 +1,27 @@
+[
+    {
+        "Nombre_Proyecto": "Gestor de Proyectos Academicos",
+        "Descripción": "Debes crear la aplicacion, con login, con progresos etc",
+        "Estado": "En progreso",
+        "Fecha_Inicio": "2026-01-20",
+        "Fecha_Final": "2026-01-30",
+        "tareas": [
+            {
+                "Nombre_Tarea": "Login",
+                "Descripción": "Usar la tabla usuarios que va ser una de las mas importantes",
+                "Fecha_Inicio": "2026-01-20",
+                "Fecha_Final": "2026-01-30",
+                "Estado": "En progreso",
+                "Prioridad": "Alta"
+            },
+            {
+                "Nombre_Tarea": "Boton Eliminar",
+                "Descripción": "Agregar el boton eliminar en la intefaz grafica",
+                "Fecha_Inicio": "2026-01-26",
+                "Fecha_Final": "2026-01-26",
+                "Estado": "En progreso",
+                "Prioridad": "Alta"
+            }
+        ]
+    }
+]
