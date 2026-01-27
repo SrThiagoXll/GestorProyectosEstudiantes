@@ -1,7 +1,6 @@
-from urllib import response
 import requests
 
-from pantallas.api.tarea_api import BASE_URL
+
 
 
 def crear_proyecto(payload: dict):   

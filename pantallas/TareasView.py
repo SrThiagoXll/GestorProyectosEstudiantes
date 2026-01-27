@@ -1,5 +1,6 @@
 import customtkinter as ctk
 from tkinter import messagebox
+from pantallas.api.tarea_api import obtener_tareas
 from pantallas.json.utilidades_json import guardar_proyectos
 from pantallas.Crear_Tarea import CrearTareaView
 
@@ -66,7 +67,8 @@ class Tareas_View(ctk.CTkFrame):
         ).pack()
 
     def mostrar_tareas(self, parent):
-        for tarea in self.proyecto["tareas"]:
+        self.tareas = obtener_tareas(self.proyecto["Proyecto_ID"])
+        for tarea in self.tareas:
             card = ctk.CTkFrame(parent)
             card.pack(fill="x", pady=8)
 

@@ -15,15 +15,17 @@ def crear_tarea(proyecto_id, payload):
     else:
         raise Exception(response.json().get("detail", "Error al crear tarea"))
 
-def obtener_proyectos():
-    url = "http://localhost:8000/Proyecto/Obtener_Proyectos"
+def obtener_tareas(proyecto_id):
+    url = f"http://localhost:8000/Proyecto/Obtener_Tarea/{proyecto_id}"
 
     response = requests.get(url)
-    response.raise_for_status()
-    
+
     if response.status_code != 200:
-        raise Exception(response.text)
+        raise Exception(f"Error al obtener tareas: {response.text}")
 
     data = response.json()
 
-    return data.get("proyecto", [])
+    # 🔥 Ajusta según lo que devuelva tu API
+    # Ejemplo esperado:
+    # { "tareas": [ {...}, {...} ] }
+    return data.get("tareas", [])
