@@ -1,8 +1,8 @@
 import customtkinter as ctk
 from pantallas.Crear_Tarea import CrearTareaView
 from pantallas.Crear_Usuario import CrearUsuarioView
-from pantallas.json.utilidades_json import cargar_proyectos
 from pantallas.json.usuario_json import cargar_usuarios
+from pantallas.api.proyectos_api import obtener_proyectos
 from pantallas.proyecto_view import ProyectosView
 from pantallas.TareasView import Tareas_View
 from pantallas.LoginView import LoginView
@@ -22,7 +22,7 @@ class MainView(ctk.CTk):
         self.minsize(900, 600)
 
         # Lista central de proyectos
-        self.proyectos = cargar_proyectos()
+        self.proyectos = obtener_proyectos()
 
         # Lista de usuarios
         self.usuarios = cargar_usuarios()

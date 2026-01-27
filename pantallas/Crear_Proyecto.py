@@ -3,7 +3,7 @@ import customtkinter as ctk
 from tkinter import messagebox
 from tkcalendar import DateEntry
 
-from pantallas.api.proyectos_api import crear_proyecto_con_tarea
+from pantallas.api.proyectos_api import crear_proyecto
 
 
 class CrearProyectoView(ctk.CTkFrame):
@@ -120,64 +120,31 @@ class CrearProyectoView(ctk.CTkFrame):
         self.entry_fin.set_date(fin_date)
 
     def guardar(self):
-        payload = {
-            "proyecto": {
+        self.proyectos.append({
+            "Nombre_Proyecto": self.entry_nombre.get(),
+            "Descripción": self.txt_descripcion.get("1.0", "end").strip(),
+            "Fecha_Inicio": self.entry_inicio.get_date().strftime("%Y-%m-%d"),
+            "Fecha_Final": self.entry_fin.get_date().strftime("%Y-%m-%d"),
+            "Estado_Proyecto": self.combo_estado.get()
+        })
+
+        try:
+            payload = {
                 "Nombre_Proyecto": self.entry_nombre.get(),
                 "Descripción": self.txt_descripcion.get("1.0", "end").strip(),
                 "Fecha_Inicio": self.entry_inicio.get_date().strftime("%Y-%m-%d"),
-                "Fecha_Final": self.entry_fin.get_date().strftime("%Y-%m-%d")
-            },
-            "tarea": {
-                "Nombre_Tarea": "Tarea inicial",
-                "Descripción": "Tarea creada automáticamente",
-                "Fecha_Inicio": self.entry_inicio.get_date().strftime("%Y-%m-%d"),
                 "Fecha_Final": self.entry_fin.get_date().strftime("%Y-%m-%d"),
-                "Prioridad": "Media"
+                "Estado_Proyecto": self.combo_estado.get()
             }
-        }
-
-        try:
-            crear_proyecto_con_tarea(payload)
+            
+            proyecto_creado = crear_proyecto(payload)
             messagebox.showinfo("Éxito", "Proyecto creado correctamente")
-            self.callback_volver()
+
+            # si quieres devolver el proyecto creado
+            self.callback_volver(proyecto_creado)
 
         except Exception as e:
             messagebox.showerror("Error", str(e))
-        # if not self.entry_nombre.get():
-        #     messagebox.showerror("Error", "El nombre del proyecto es obligatorio")
-        #     return
-        
-        # inicio = self.entry_inicio.get_date()
-        # fin = self.entry_fin.get_date()
-
-        # # ❗ VALIDACIÓN CLAVE
-        # if fin < inicio:
-        #     messagebox.showerror(
-        #         "Error de fechas",
-        #         "La fecha final no puede ser anterior a la fecha de inicio."
-        #     )
-        #     return
-
-        # if self.proyecto:  # ✏️ EDICIÓN
-        #     self.proyecto["Nombre_Proyecto"] = self.entry_nombre.get()
-        #     self.proyecto["Descripción"] = self.txt_descripcion.get("1.0", "end").strip()
-        #     self.proyecto["Estado"] = self.combo_estado.get()
-        #     self.proyecto["Fecha_Inicio"] = self.entry_inicio.get_date().strftime("%Y-%m-%d")
-        #     self.proyecto["Fecha_Final"] = self.entry_fin.get_date().strftime("%Y-%m-%d")
-        # else:  # ➕ NUEVO
-        #     self.proyectos.append({
-        #         "Nombre_Proyecto": self.entry_nombre.get(),
-        #         "Descripción": self.txt_descripcion.get("1.0", "end").strip(),
-        #         "Estado": self.combo_estado.get(),
-        #         "Fecha_Inicio": self.entry_inicio.get_date().strftime("%Y-%m-%d"),
-        #         "Fecha_Final": self.entry_fin.get_date().strftime("%Y-%m-%d"),
-        #         "tareas": []
-        #     })
-
-        
-        # guardar_proyectos(self.proyectos)
-        # self.pack_forget()
-        # self.callback_volver()
 
     def cancelar(self):
         self.pack_forget()

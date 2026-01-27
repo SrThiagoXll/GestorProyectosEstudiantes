@@ -7,7 +7,7 @@ from pantallas.json.utilidades_json import calcular_resumen_proyecto, guardar_pr
 
 class ProyectosView(ctk.CTkFrame):
 
-    def __init__(self, parent,show_tareas_callback,proyectos):
+    def __init__(self, parent, proyectos, show_tareas_callback):
         super().__init__(parent)
         self.parent = parent
         self.proyectos = proyectos       
@@ -33,6 +33,7 @@ class ProyectosView(ctk.CTkFrame):
 
         self.container = ctk.CTkFrame(self)
         self.container.pack(fill="both", expand=True)
+        
 
         self.render_proyectos()
 
@@ -191,7 +192,7 @@ class ProyectosView(ctk.CTkFrame):
 
     def eliminar_proyecto(self, proyecto):
 
-        if proyecto["tareas"]:
+        if proyecto.get("total_tareas", 0) > 0:
             messagebox.showwarning(
                 "No se puede eliminar",
                 "Este proyecto tiene tareas asociadas.\nElimínelas primero."

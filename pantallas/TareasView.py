@@ -44,7 +44,7 @@ class Tareas_View(ctk.CTkFrame):
         body = ctk.CTkFrame(self, fg_color="transparent")
         body.pack(fill="both", expand=True, padx=20, pady=10)
 
-        if not self.proyecto["tareas"]:
+        if not self.proyecto.get("total_tareas", 0) > 0:
             self.mostrar_sin_tareas(body)
         else:
             self.mostrar_tareas(body)
