@@ -1,5 +1,6 @@
 import customtkinter as ctk
-
+from tkinter import messagebox
+from pantallas.json.utilidades_json import guardar_proyectos
 from pantallas.Crear_Tarea import CrearTareaView
 
 #from pantallas.Crear_Tarea import CrearTareaView
@@ -35,8 +36,8 @@ class Tareas_View(ctk.CTkFrame):
             header,
             text="⬅ Volver a proyectos",
             command=self.callback_volver,
-            fg_color="#F87C63",
-            hover_color="#F4320B"
+            hover_color="#F87C63",
+            fg_color="#F4320B"
         ).pack(side="right")
 
         # ================= CONTENIDO =================
@@ -93,9 +94,20 @@ class Tareas_View(ctk.CTkFrame):
 
             ctk.CTkButton(
                 card,
+                text="🗑️ Eliminar",
+                width=40,
+                command=lambda t=tarea: self.eliminar_tarea(t),
+                fg_color="#b02a2a",
+                hover_color="#8f1f1f",
+            ).pack(side="right", padx=10)
+
+            ctk.CTkButton(
+                card,
                 text="✏️ Editar",
                 width=40,
-                command=lambda t=tarea: self.editar_tarea(t)
+                command=lambda t=tarea: self.editar_tarea(t),
+                fg_color="#FAA18F",
+                hover_color="#F87C63"
             ).pack(side="right", padx=5)
 
         # -------- Botón agregar más --------
@@ -117,6 +129,29 @@ class Tareas_View(ctk.CTkFrame):
             tarea=tarea,              # 🔥 tarea a editar
             callback_volver=self.callback_volver
         )
+
+    def eliminar_tarea(self, tarea):
+        confirmar = messagebox.askyesno(
+            "Eliminar tarea",
+            f"¿Seguro que deseas eliminar la tarea:\n\n{tarea['Nombre_Tarea']}?"
+        )
+
+        if not confirmar:
+            return
+
+        # Eliminar la tarea del proyecto actual
+        self.proyecto["tareas"] = [
+            t for t in self.proyecto["tareas"]
+            if t is not tarea
+        ]
+
+        # Guardar cambios en JSON
+        guardar_proyectos(self.proyectos)
+
+        # Volver a renderizar la vista
+        self.render()
+
+    
 
     def clear(self):
         for widget in self.winfo_children():

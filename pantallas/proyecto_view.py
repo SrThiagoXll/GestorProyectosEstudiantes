@@ -153,7 +153,9 @@ class ProyectosView(ctk.CTkFrame):
                 card,
                 text="✏️ Editar",
                 width=40,
-                command=lambda p=proyecto: self.editar_proyecto(p)
+                command=lambda p=proyecto: self.editar_proyecto(p),
+                fg_color="#FAA18F",
+                hover_color="#F87C63"
             )
             btn_edit.pack(side="right", padx=5)
 
