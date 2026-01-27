@@ -92,6 +92,14 @@ class Tareas_View(ctk.CTkFrame):
                 font=ctk.CTkFont(family="Arial")
             ).pack(anchor="w", padx=15, pady=(0, 15))
 
+            estado_finalizada = tarea["Estado"] == "Finalizada"
+
+            ctk.CTkLabel(
+                card,
+                text=f'Estado: {tarea["Estado"]}',
+                font=ctk.CTkFont(size=12, slant="italic")
+            ).pack(anchor="w", padx=15, pady=(0, 5))
+
             ctk.CTkButton(
                 card,
                 text="🗑️ Eliminar",
@@ -99,6 +107,7 @@ class Tareas_View(ctk.CTkFrame):
                 command=lambda t=tarea: self.eliminar_tarea(t),
                 fg_color="#b02a2a",
                 hover_color="#8f1f1f",
+                state="disabled" if estado_finalizada else "normal"
             ).pack(side="right", padx=10)
 
             ctk.CTkButton(
@@ -140,10 +149,7 @@ class Tareas_View(ctk.CTkFrame):
             return
 
         # Eliminar la tarea del proyecto actual
-        self.proyecto["tareas"] = [
-            t for t in self.proyecto["tareas"]
-            if t is not tarea
-        ]
+        self.proyecto["tareas"].remove(tarea)
 
         # Guardar cambios en JSON
         guardar_proyectos(self.proyectos)

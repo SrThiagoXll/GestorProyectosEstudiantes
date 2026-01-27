@@ -13,14 +13,6 @@
                 "Fecha_Final": "2026-01-30",
                 "Estado": "Finalizada",
                 "Prioridad": "Alta"
-            },
-            {
-                "Nombre_Tarea": "Boton Eliminar",
-                "Descripción": "Agregar el boton eliminar en la intefaz grafica",
-                "Fecha_Inicio": "2026-01-26",
-                "Fecha_Final": "2026-01-26",
-                "Estado": "En progreso",
-                "Prioridad": "Alta"
             }
         ]
     }
