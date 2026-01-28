@@ -26,7 +26,7 @@ def calcular_resumen_proyecto(proyecto):
     progreso_real = 0
 
     for t in tareas:
-        estado = t["Estado"]
+        estado = t["Estado_Tarea"]
 
         if estado == "Pendiente":
             pendientes += 1

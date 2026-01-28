@@ -120,6 +120,10 @@ class CrearProyectoView(ctk.CTkFrame):
         self.entry_fin.set_date(fin_date)
 
     def guardar(self):
+        if not self.entry_nombre.get():
+            messagebox.showerror("Error", "El nombre del proyecto es obligatorio")
+            return
+
         self.proyectos.append({
             "Nombre_Proyecto": self.entry_nombre.get(),
             "Descripción": self.txt_descripcion.get("1.0", "end").strip(),

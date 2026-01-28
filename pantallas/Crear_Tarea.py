@@ -3,6 +3,7 @@ import customtkinter as ctk
 from tkinter import messagebox
 from tkcalendar import DateEntry
 
+from pantallas.api.tarea_api import crear_tarea
 from pantallas.json.utilidades_json import guardar_proyectos
 
 
@@ -131,7 +132,7 @@ class CrearTareaView(ctk.CTkFrame):
         self.txt_descripcion.insert("1.0", self.tarea["Descripción"])
         self.entry_inicio.set_date(inicio_date)
         self.entry_fin.set_date(fin_date)
-        self.combo_estado.set(self.tarea["Estado"])
+        self.combo_estado.set(self.tarea["Estado_Tarea"])
         self.combo_prioridad.set(self.tarea["Prioridad"])
 
     def guardar(self):
@@ -149,29 +150,38 @@ class CrearTareaView(ctk.CTkFrame):
                 "La fecha final no puede ser anterior a la fecha de inicio"
             )
             return
-        
-        if self.tarea:  # ✏️ EDICIÓN
-            self.tarea["Nombre_Tarea"] = self.entry_nombre.get()
-            self.tarea["Descripción"] = self.txt_descripcion.get("1.0", "end").strip()
-            self.tarea["Fecha_Inicio"] = self.entry_inicio.get_date().strftime("%Y-%m-%d")
-            self.tarea["Fecha_Final"] = self.entry_fin.get_date().strftime("%Y-%m-%d")
-            self.tarea["Estado"] = self.combo_estado.get()
-            self.tarea["Prioridad"] = self.combo_prioridad.get()
-        else:  # ➕ NUEVO
-            self.proyecto["tareas"].append({
-                "Nombre_Tarea": self.entry_nombre.get(),
-                "Descripción": self.txt_descripcion.get("1.0", "end").strip(),
-                "Fecha_Inicio": inicio.strftime("%Y-%m-%d"),
-                "Fecha_Final": fin.strftime("%Y-%m-%d"),
-                "Estado": self.combo_estado.get(),
-                "Prioridad": self.combo_prioridad.get()
-            })
-        
-        guardar_proyectos(self.proyectos)        
 
-        self.pack_forget()
-        self.callback_volver()
+        # 🔹 Asegurar que la lista exista
+        if "tareas" not in self.proyecto:
+            self.proyecto["tareas"] = []
 
+        nueva_tarea = {
+            "Nombre_Tarea": self.entry_nombre.get(),
+            "Descripción": self.txt_descripcion.get("1.0", "end").strip(),
+            "Fecha_Inicio": inicio.strftime("%Y-%m-%d"),
+            "Fecha_Final": fin.strftime("%Y-%m-%d"),
+            "Estado_Tarea": self.combo_estado.get(),
+            "Prioridad": self.combo_prioridad.get()
+        }
+
+        # 🔹 Agregar a la lista local
+        self.proyecto["tareas"].append(nueva_tarea)
+
+        try:
+            payload = {
+                **nueva_tarea,
+                "Proyecto_ID": self.proyecto["Proyecto_ID"]
+            }
+            
+            tarea_creada = crear_tarea(self.proyecto["Proyecto_ID"], payload)
+            
+
+            self.pack_forget()
+            self.callback_volver(tarea_creada)
+            messagebox.showinfo("Éxito", "Tarea creada correctamente")
+
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
 
     def cancelar(self):
         self.pack_forget()
