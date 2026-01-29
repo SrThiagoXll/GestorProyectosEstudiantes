@@ -176,8 +176,9 @@ class CrearTareaView(ctk.CTkFrame):
             tarea_creada = crear_tarea(self.proyecto["Proyecto_ID"], payload)
             
 
-            self.pack_forget()
-            self.callback_volver(tarea_creada)
+            self.pack_forget()            
+            self.callback_volver()
+            
             messagebox.showinfo("Éxito", "Tarea creada correctamente")
 
         except Exception as e:

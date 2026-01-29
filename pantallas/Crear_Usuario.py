@@ -1,6 +1,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
+from pantallas.api.usuario import crear_usuario
 from pantallas.json.usuario_json import guardar_usuarios
 
 
@@ -110,48 +111,39 @@ class CrearUsuarioView(ctk.CTkFrame):
 
         # No permitir cambiar username en edición
         self.entry_nombre_usuario.configure(state="disabled")
+    
 
     def guardar(self):
-        nombre_usuario = self.entry_nombre_usuario.get().strip()
-        nombre_completo = self.entry_nombre_completo.get().strip()
-        correo = self.entry_correo.get().strip()
-        contraseña = self.entry_contraseña.get().strip()
-        rol = self.combo_rol.get()
+        self.nombre_usuario = self.entry_nombre_usuario.get()
+        self.nombre_completo = self.entry_nombre_completo.get()
+        self.correo = self.entry_correo.get().strip()
+        self.contraseña = self.entry_contraseña.get()
+        self.rol = self.combo_rol.get()
 
         # ================= VALIDACIONES =================
-        if not all([nombre_usuario, nombre_completo, correo, contraseña, rol]):
+        if not all([self.nombre_usuario, self.nombre_completo, self.correo, self.contraseña, self.rol]):
             messagebox.showerror("Error", "Todos los campos son obligatorios")
-            return
-
-        if len(nombre_usuario) > 18:
-            messagebox.showerror("Error", "El nombre de usuario no puede superar 18 caracteres")
-            return
+            return        
 
         if not self.usuario:
             # Validar únicos
             for u in self.usuarios:
-                if u["Nombre_Usuario"] == nombre_usuario:
+                if u["Nombre_Usuario"] == self.nombre_usuario:
                     messagebox.showerror("Error", "El nombre de usuario ya existe")
                     return
-                if u["Correo"] == correo:
+                if u["Correo"] == self.correo:
                     messagebox.showerror("Error", "El correo ya existe")
                     return
+                
+        pyload = {
+            "Nombre_Usuario": self.nombre_usuario,
+            "Nombre_Completo": self.nombre_completo,
+            "Correo": self.correo,
+            "Contraseña": self.contraseña,
+            "Rol": self.rol
+        }
 
-        if self.usuario:  # ✏️ EDICIÓN
-            self.usuario["Nombre_Completo"] = nombre_completo
-            self.usuario["Correo"] = correo
-            self.usuario["Contraseña"] = contraseña
-            self.usuario["Rol"] = rol
-        else:  # ➕ NUEVO
-            self.usuarios.append({
-                "Nombre_Usuario": nombre_usuario,
-                "Nombre_Completo": nombre_completo,
-                "Correo": correo,
-                "Contraseña": contraseña,
-                "Rol": rol
-            })
-
-        guardar_usuarios(self.usuarios)
+        crear_usuario(pyload)
         self.pack_forget()
         self.callback_volver()
 

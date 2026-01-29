@@ -1,6 +1,7 @@
 import customtkinter as ctk
 from pantallas.Crear_Tarea import CrearTareaView
 from pantallas.Crear_Usuario import CrearUsuarioView
+from pantallas.api.usuario import obtener_usuarios
 from pantallas.json.usuario_json import cargar_usuarios
 from pantallas.api.proyectos_api import obtener_proyectos
 from pantallas.proyecto_view import ProyectosView
@@ -22,10 +23,14 @@ class MainView(ctk.CTk):
         self.minsize(900, 600)
 
         # Lista central de proyectos
-        self.proyectos = obtener_proyectos()
+        self.proyectos = []
 
         # Lista de usuarios
-        self.usuarios = cargar_usuarios()
+        self.usuarios = []
+
+        self.token = None
+
+        self.usuario_actual = None
 
         # Grid principal
         self.grid_columnconfigure(1, weight=1)
@@ -36,10 +41,15 @@ class MainView(ctk.CTk):
         self.show_login()
 
     def login_ok(self, usuario):
+
         self.usuario_actual = usuario
+        # 🔹 Cargar datos ahora sí
+        self.proyectos = obtener_proyectos()
+        self.usuarios = obtener_usuarios()
 
         self.create_sidebar()        
         self.show_home()
+        
 
     def abrir_proyecto(self, proyecto):
         self.proyecto_actual = proyecto
@@ -74,6 +84,14 @@ class MainView(ctk.CTk):
         )
         self.btn_reportes.grid(row=2, column=0, padx=20, pady=10)
 
+        ctk.CTkButton(
+            self.sidebar,
+            text="🚪 Cerrar sesión",
+            fg_color="#b02a2a",
+            hover_color="#8f1f1f",
+            command=self.logout
+        ).grid(row=6, column=0, padx=20, pady=20)
+
         self.btn_perfil = ctk.CTkButton(
             self.sidebar, text="👤 Perfil",
             command=self.show_perfil,
@@ -91,6 +109,19 @@ class MainView(ctk.CTk):
     def clear_content(self):
         for widget in self.content.winfo_children():
             widget.destroy()
+
+    def logout(self):
+        self.usuario_actual = None
+        self.token = None
+
+        self.sidebar.destroy()
+        self.sidebar = None
+
+        self.show_login()
+
+    def login_success(self, token):
+        self.token = token
+        self.show_proyectos()
 
     # ================= VISTAS =================
 
@@ -133,12 +164,27 @@ class MainView(ctk.CTk):
     def show_perfil(self):
         self.clear_content()
 
+        user = self.usuario_actual
+
         title = ctk.CTkLabel(
             self.content,
             text="👤 Mi Perfil",
             font=ctk.CTkFont(size=22, weight="bold")
         )
         title.pack(pady=20)
+
+        ctk.CTkLabel(
+            self.content,
+            text="Usuario: {user['username']}",
+            font=ctk.CTkFont(size=16)
+        ).pack(pady=10)
+
+        ctk.CTkLabel(
+            self.content,
+            text="ID: {user['sub']}",
+            font=ctk.CTkFont(size=14)
+        ).pack(pady=5)
+
 
     def show_tareas(self, proyecto,tarea=None):
         self.clear_content()

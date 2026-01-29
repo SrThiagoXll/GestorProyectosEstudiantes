@@ -34,7 +34,7 @@ class Tareas_View(ctk.CTkFrame):
 
         ctk.CTkLabel(
             header,
-            text=f"✅ Tareas - {self.proyecto['Nombre_Proyecto']}",
+            text=f"✅ {self.proyecto['Nombre_Proyecto']}",
             font=ctk.CTkFont(size=20, weight="bold")
         ).pack(side="left")
 
@@ -47,13 +47,13 @@ class Tareas_View(ctk.CTkFrame):
         ).pack(side="right")
 
         # ---------- BODY ----------
-        body = ctk.CTkFrame(self, fg_color="transparent")
-        body.pack(fill="both", expand=True, padx=20, pady=10)
+        self.body = ctk.CTkFrame(self, fg_color="transparent")
+        self.body.pack(fill="both", expand=True, padx=20, pady=10)
 
         if not self.tareas:
-            self.mostrar_sin_tareas(body)
+            self.mostrar_sin_tareas(self.body)
         else:
-            self.mostrar_tareas(body)
+            self.mostrar_tareas(self.body)
 
     # ================= SIN TAREAS =================
     def mostrar_sin_tareas(self, parent):
@@ -72,8 +72,15 @@ class Tareas_View(ctk.CTkFrame):
             hover_color="#F4320B"
         ).pack()
 
+    def volver_a_tareas(self):
+        self.refrescar_tareas()
+
     # ================= LISTADO =================
     def mostrar_tareas(self, parent):
+
+        for widget in parent.winfo_children():
+            widget.destroy()
+
         if not self.tareas:
             self.mostrar_sin_tareas(parent)
             return
@@ -134,6 +141,10 @@ class Tareas_View(ctk.CTkFrame):
             fg_color="#F87C63",
             hover_color="#F4320B"
         ).pack(pady=20)
+
+    def refrescar_tareas(self):
+        self.tareas = obtener_tareas(self.proyecto["Proyecto_ID"])
+        self.mostrar_tareas(self.body)
 
 
     def editar_tarea(self, tarea):

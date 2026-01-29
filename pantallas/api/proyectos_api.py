@@ -1,5 +1,7 @@
 import requests
 
+from pantallas.api.auth_session import AuthSession
+
 
 
 
@@ -19,7 +21,11 @@ def crear_proyecto(payload: dict):
 def obtener_proyectos():
     url = "http://localhost:8000/Proyecto/Obtener_Proyectos"
 
-    response = requests.get(url)
+    headers = {
+        "Authorization": f"Bearer {AuthSession.token}"
+    }
+
+    response = requests.get(url, headers=headers)
     response.raise_for_status()
     
     if response.status_code != 200:
