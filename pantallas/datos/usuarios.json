@@ -5,5 +5,19 @@
         "Correo": "santi@gmail.com",
         "Contraseña": "1234",
         "Rol": "Administrador"
+    },
+    {
+        "Nombre_Usuario": "Rexistenciar",
+        "Nombre_Completo": "Devinson Ned",
+        "Correo": "devinson@hotmail.com",
+        "Contraseña": "devinson",
+        "Rol": "Usuario"
+    },
+    {
+        "Nombre_Usuario": "Cocovo",
+        "Nombre_Completo": "David Ortega",
+        "Correo": "david25@hotmail.com",
+        "Contraseña": "david",
+        "Rol": "Usuario"
     }
 ]
