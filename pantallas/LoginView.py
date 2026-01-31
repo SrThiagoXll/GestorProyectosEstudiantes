@@ -1,6 +1,8 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
+from pantallas.api.auth_service import AuthService
+from pantallas.api.auth_session import AuthSession
 from pantallas.json.usuario_json import validar_login
 
 
@@ -11,7 +13,7 @@ class LoginView(ctk.CTkFrame):
         super().__init__(parent)
         self.parent = parent
         self.callback_login_ok = callback_login_ok
-        self.callback_registro = callback_registro
+        self.callback_registro = callback_registro        
 
         self.pack(fill="both", expand=True)
 
@@ -63,28 +65,24 @@ class LoginView(ctk.CTkFrame):
 
     def registrarse(self):
         self.pack_forget()
-        self.callback_registro()
+        self.callback_registro()        
 
-    def login(self):
-        usuario = self.entry_usuario.get().strip()
-        password = self.entry_password.get().strip()
 
-        if not usuario or not password:
-            messagebox.showerror(
-                "Error",
-                "Debes ingresar usuario y contraseña"
-            )
-            return
+    def login(self):                    
 
-        user = validar_login(usuario, password)
+        result = AuthService().login(
+            self.entry_usuario.get(),
+            self.entry_password.get()
+        )
+        #AuthSession.token = result["access_token"]       
 
-        if not user:
-            messagebox.showerror(
-                "Acceso denegado",
-                "Usuario o contraseña incorrectos"
-            )
-            return
+        if result["success"]:
+            self.callback_login_ok(result["token"])            
+            
+        else:
+            messagebox.showerror("Error de login", "Usuario o contraseña incorrectos")
+            
 
         # ✅ LOGIN OK
         self.pack_forget()
-        self.callback_login_ok(user)
+        self.callback_login_ok(result["token"])

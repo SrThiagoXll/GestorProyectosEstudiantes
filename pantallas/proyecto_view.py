@@ -7,7 +7,7 @@ from pantallas.json.utilidades_json import calcular_resumen_proyecto, guardar_pr
 
 class ProyectosView(ctk.CTkFrame):
 
-    def __init__(self, parent,show_tareas_callback,proyectos):
+    def __init__(self, parent, proyectos, show_tareas_callback):
         super().__init__(parent)
         self.parent = parent
         self.proyectos = proyectos       
@@ -32,9 +32,17 @@ class ProyectosView(ctk.CTkFrame):
         ).pack(anchor="e", pady=(0, 10))
 
         self.container = ctk.CTkFrame(self)
-        self.container.pack(fill="both", expand=True)
+        self.container.pack(fill="both", expand=True)       
 
         self.render_proyectos()
+
+    def scrollbar(self):
+        self.scroll = ctk.CTkScrollableFrame(
+        self.container,
+        command=self.render_proyectos(),
+    )
+        self.scroll.grid(row=0, column=1, sticky="ns")
+
 
     def color_progreso(porcentaje):
         if porcentaje == 0:
@@ -56,112 +64,127 @@ class ProyectosView(ctk.CTkFrame):
             ).pack(pady=30)
             return
 
+        columnas = 3  # cantidad de cards por fila
+        row = 0
+        col = 0
+
         for proyecto in self.proyectos:
-            card = ctk.CTkFrame(self.container, cursor="hand2")
-            card.pack(fill="x", pady=6)
-
             resumen = calcular_resumen_proyecto(proyecto)
-
-            # ================= COLOR SEGÚN PROGRESO =================
             porcentaje = resumen["porcentaje"]
 
+            # ================= COLORES SEGÚN PROGRESO =================
             if porcentaje == 0:
-                color_barra = "#bdbdbd"    # Pendiente
+                color_barra = "#bdbdbd"
                 color_texto = "#616161"
             elif porcentaje < 100:
-                color_barra = "#f9a825"     # En progreso
+                color_barra = "#f9a825"
                 color_texto = "#f57f17"
             else:
-                color_barra = "#2e7d32"     # Finalizado
+                color_barra = "#2e7d32"
                 color_texto = "#1b5e20"
 
-            # ================= CLICK EN TODO EL CARD =================
-            card.bind(
-                "<Button-1>",
-                lambda e, p=proyecto: self.show_tareas_callback(p)
+            # ================= CARD =================
+            card = ctk.CTkFrame(
+                self.container,
+                width=300,
+                height=260,
+                corner_radius=15,
+                fg_color="#f7f7f7",
+                cursor="hand2"
             )
+            card.grid(row=row, column=col, padx=12, pady=12, sticky="n")
+            card.grid_propagate(False)
+
+            # Click en todo el card
+            card.bind("<Button-1>", lambda e, p=proyecto: self.show_tareas_callback(p))
 
             # ================= CONTENIDO =================
             nombre = ctk.CTkLabel(
                 card,
                 text=proyecto["Nombre_Proyecto"],
-                font=ctk.CTkFont(size=14, weight="bold")
+                font=ctk.CTkFont(size=15, weight="bold")
             )
-            nombre.pack(anchor="w", padx=15, pady=(8, 0))
+            nombre.pack(anchor="w", padx=15, pady=(12, 2))
 
             descripcion = ctk.CTkLabel(
                 card,
                 text=proyecto["Descripción"],
-                font=ctk.CTkFont(size=12, family="Arial")
+                font=ctk.CTkFont(size=12),
+                wraplength=260,
+                justify="left"
             )
-            descripcion.pack(anchor="w", padx=15, pady=(0, 8))
+            descripcion.pack(anchor="w", padx=15)
 
-            info = ctk.CTkLabel(
+            fechas = ctk.CTkLabel(
                 card,
                 text=f"{proyecto['Fecha_Inicio']} → {proyecto['Fecha_Final']}",
-                text_color="gray"
+                text_color="gray",
+                font=ctk.CTkFont(size=11)
             )
-            info.pack(anchor="w", padx=15, pady=(0, 8))
+            fechas.pack(anchor="w", padx=15, pady=(6, 6))
 
-            ctk.CTkLabel(
+            stats = ctk.CTkLabel(
                 card,
                 text=(
-                    f"📌 Total: {resumen['total']} | "
-                    f"⏳ Pendientes: {resumen['pendientes']} | "
-                    f"🔄 En progreso: {resumen['progreso']} | "
-                    f"✅ Finalizadas: {resumen['finalizadas']}"
+                    f"📌 {resumen['total']}  "
+                    f"⏳ {resumen['pendientes']}  "
+                    f"🔄 {resumen['progreso']}  "
+                    f"✅ {resumen['finalizadas']}"
                 ),
                 text_color="gray",
-                font=ctk.CTkFont(size=12)
-            ).pack(anchor="w", padx=15)
+                font=ctk.CTkFont(size=11)
+            )
+            stats.pack(anchor="w", padx=15)
 
-            # ================= TEXTO PROGRESO =================
             ctk.CTkLabel(
                 card,
                 text=f"Progreso: {porcentaje}%",
-                font=ctk.CTkFont(size=11),
-                text_color=color_texto
-            ).pack(anchor="w", padx=15, pady=(0, 8))
+                text_color=color_texto,
+                font=ctk.CTkFont(size=11)
+            ).pack(anchor="w", padx=15, pady=(6, 2))
 
-            # ================= BARRA DE PROGRESO =================
+            # ================= BARRA =================
             progress = ctk.CTkProgressBar(
                 card,
-                height=12,
+                height=10,
                 progress_color=color_barra,
                 fg_color="#e0e0e0"
             )
-            valor = porcentaje / 100
-
-            # Truco visual: si está en progreso pero muy bajo
-            if 0 < valor < 0.03:
-                valor = 0.03
+            valor = max(porcentaje / 100, 0.03 if porcentaje > 0 else 0)
             progress.set(valor)
-            progress.pack(fill="x", padx=15, pady=(5, 2))
+            progress.pack(fill="x", padx=15, pady=(2, 10))
 
             # ================= BOTONES =================
-            btn_delete = ctk.CTkButton(
-                card,
-                text="🗑️ Eliminar",
+            acciones = ctk.CTkFrame(card, fg_color="transparent")
+            acciones.pack(fill="x", padx=10, pady=(0, 10))
+
+            ctk.CTkButton(
+                acciones,
+                text="✏️",
+                width=40,
+                fg_color="#FAA18F",
+                hover_color="#F87C63",
+                command=lambda p=proyecto: self.editar_proyecto(p)
+            ).pack(side="left", padx=5)
+
+            ctk.CTkButton(
+                acciones,
+                text="🗑️",
                 width=40,
                 fg_color="#b02a2a",
                 hover_color="#8f1f1f",
                 command=lambda p=proyecto: self.eliminar_proyecto(p)
-            )
-            btn_delete.pack(side="right", padx=10)
+            ).pack(side="right", padx=5)
 
-            btn_edit = ctk.CTkButton(
-                card,
-                text="✏️ Editar",
-                width=40,
-                command=lambda p=proyecto: self.editar_proyecto(p),
-                fg_color="#FAA18F",
-                hover_color="#F87C63"
-            )
-            btn_edit.pack(side="right", padx=5)
+            # Bind en labels
+            for w in (nombre, fechas, descripcion):
+                w.bind("<Button-1>", lambda e, p=proyecto: self.show_tareas_callback(p))
 
-            # ================= CLICK TAMBIÉN EN LABELS =================
-            nombre.bind("<Button-1>", lambda e, p=proyecto: self.show_tareas_callback(p))
-            info.bind("<Button-1>", lambda e, p=proyecto: self.show_tareas_callback(p))
+            # ================= GRID CONTROL =================
+            col += 1
+            if col >= columnas:
+                col = 0
+                row += 1
 
 
     def Abrir_crear_proyecto(self):
@@ -191,7 +214,7 @@ class ProyectosView(ctk.CTkFrame):
 
     def eliminar_proyecto(self, proyecto):
 
-        if proyecto["tareas"]:
+        if proyecto.get("total_tareas", 0) > 0:
             messagebox.showwarning(
                 "No se puede eliminar",
                 "Este proyecto tiene tareas asociadas.\nElimínelas primero."
