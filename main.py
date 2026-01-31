@@ -1,7 +1,9 @@
 import customtkinter as ctk
+from pantallas.PerfilView import PerfilView 
 from pantallas.Crear_Tarea import CrearTareaView
 from pantallas.Crear_Usuario import CrearUsuarioView
-from pantallas.api.usuario import obtener_usuarios
+from pantallas.api.Servicios.ApiService import ApiService
+from pantallas.api.usuario import obtener_usuario_por_id, obtener_usuarios
 from pantallas.json.usuario_json import cargar_usuarios
 from pantallas.api.proyectos_api import obtener_proyectos
 from pantallas.proyecto_view import ProyectosView
@@ -20,7 +22,8 @@ class MainView(ctk.CTk):
 
         self.title("Gestor Académico de Proyectos")
         self.geometry("900x600")
-        self.minsize(900, 600)
+        self.minsize(900, 600)        
+        self.iconbitmap("pantallas/recursos/Universidad.ico")
 
         # Lista central de proyectos
         self.proyectos = []
@@ -40,12 +43,15 @@ class MainView(ctk.CTk):
 
         self.show_login()
 
-    def login_ok(self, usuario):
+    def login_ok(self,token ,usuario):
 
+        self.token = token
         self.usuario_actual = usuario
-        # 🔹 Cargar datos ahora sí
+
+        ApiService.set_token(token)
+        # # 🔹 Cargar datos ahora sí
         self.proyectos = obtener_proyectos()
-        self.usuarios = obtener_usuarios()
+        # self.usuarios = obtener_usuarios()
 
         self.create_sidebar()        
         self.show_home()
@@ -164,26 +170,10 @@ class MainView(ctk.CTk):
     def show_perfil(self):
         self.clear_content()
 
-        user = self.usuario_actual
-
-        title = ctk.CTkLabel(
-            self.content,
-            text="👤 Mi Perfil",
-            font=ctk.CTkFont(size=22, weight="bold")
-        )
-        title.pack(pady=20)
-
-        ctk.CTkLabel(
-            self.content,
-            text="Usuario: {user['username']}",
-            font=ctk.CTkFont(size=16)
-        ).pack(pady=10)
-
-        ctk.CTkLabel(
-            self.content,
-            text="ID: {user['sub']}",
-            font=ctk.CTkFont(size=14)
-        ).pack(pady=5)
+        vista = PerfilView(
+            parent=self.content,
+            usuario=self.usuario_actual
+        )       
 
 
     def show_tareas(self, proyecto,tarea=None):

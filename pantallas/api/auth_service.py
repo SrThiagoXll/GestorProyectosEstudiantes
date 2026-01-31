@@ -6,6 +6,7 @@ class AuthService:
 
     def login(self, username, password):
         url = "http://localhost:8000/login"
+
         try:
             response = requests.post(
                 url,
@@ -17,14 +18,18 @@ class AuthService:
             )
 
             if response.status_code == 200:
+                data = response.json()
                 return {
                     "success": True,
-                    "token": response.json()["access_token"]
+                    "access_token": data["access_token"],
+                    "usuario": data["usuario"]
                 }
 
             return {
                 "success": False,
-                "message": response.json().get("detail", "Error al iniciar sesión")
+                "message": response.json().get(
+                    "detail", "Error al iniciar sesión"
+                )
             }
 
         except Exception as e:
@@ -32,3 +37,4 @@ class AuthService:
                 "success": False,
                 "message": str(e)
             }
+

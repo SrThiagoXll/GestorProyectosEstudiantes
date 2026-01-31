@@ -68,21 +68,22 @@ class LoginView(ctk.CTkFrame):
         self.callback_registro()        
 
 
-    def login(self):                    
+    def login(self):
 
         result = AuthService().login(
             self.entry_usuario.get(),
             self.entry_password.get()
         )
-        #AuthSession.token = result["access_token"]       
 
-        if result["success"]:
-            self.callback_login_ok(result["token"])            
-            
-        else:
-            messagebox.showerror("Error de login", "Usuario o contraseña incorrectos")
-            
+        token = result.get("access_token")
+        usuario = result.get("usuario")
 
-        # ✅ LOGIN OK
+        if not token or not usuario:
+            messagebox.showerror(
+                "Error de login",
+                result.get("message", "Login inválido")
+            )
+            return
+
         self.pack_forget()
-        self.callback_login_ok(result["token"])
+        self.callback_login_ok(token, usuario)

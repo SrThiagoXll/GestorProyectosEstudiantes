@@ -1,8 +1,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
-
 from pantallas.api.usuario import crear_usuario
-from pantallas.json.usuario_json import guardar_usuarios
+
 
 
 class CrearUsuarioView(ctk.CTkFrame):
@@ -144,6 +143,12 @@ class CrearUsuarioView(ctk.CTkFrame):
         }
 
         crear_usuario(pyload)
+        messagebox.showinfo(
+            "Éxito",
+            f"Usuario creado correctamente: {self.nombre_usuario}"
+        )
+
+         # Guardar cambios en JSON
         self.pack_forget()
         self.callback_volver()
 

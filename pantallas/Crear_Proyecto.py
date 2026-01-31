@@ -2,7 +2,6 @@ from datetime import datetime
 import customtkinter as ctk
 from tkinter import messagebox
 from tkcalendar import DateEntry
-
 from pantallas.api.proyectos_api import crear_proyecto
 
 

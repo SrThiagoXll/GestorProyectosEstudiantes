@@ -1,5 +1,7 @@
 import requests
 
+from pantallas.api.Servicios.ApiService import ApiService
+
 def obtener_usuarios():
     url = "http://localhost:8000/Usuario/Obtener_Usuarios"
 
@@ -13,14 +15,20 @@ def obtener_usuarios():
 
     return data.get("usuario", [])
 
+def obtener_usuario_por_id(usuario_id, token):
+    url = f"http://localhost:8000/Usuario/Obtener_Usuario/{usuario_id}"    
+
+    response = requests.get(url, headers=ApiService.get_headers())
+
+    if response.status_code == 200:
+        return response.json()
+    else:
+        return None
+
 def crear_usuario(payload:dict):
-    url = "http://localhost:8000/Usuario/Crear_Usuario"
+    url = "http://localhost:8000/Usuario/Crear_Usuario"    
 
-    headers = {        
-        "Content-Type": "application/json"
-    }
-
-    response = requests.post(url, json=payload, headers=headers)
+    response = requests.post(url, json=payload, headers=ApiService.headers_with_content_type())
 
     if response.status_code not in (200, 201):
         raise Exception(f"Error al crear usuario: {response.text}")
