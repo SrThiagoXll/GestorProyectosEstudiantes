@@ -4,7 +4,6 @@ from pantallas.api.tarea_api import obtener_tareas
 from pantallas.json.utilidades_json import guardar_proyectos
 from pantallas.Crear_Tarea import CrearTareaView
 
-#from pantallas.Crear_Tarea import CrearTareaView
 
 class Tareas_View(ctk.CTkFrame):
 
