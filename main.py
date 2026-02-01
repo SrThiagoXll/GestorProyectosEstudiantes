@@ -1,10 +1,11 @@
+from tkinter import messagebox
 import customtkinter as ctk
+from pantallas.AsignarTareaView import AsignarTareaView
 from pantallas.PerfilView import PerfilView 
 from pantallas.Crear_Tarea import CrearTareaView
 from pantallas.Crear_Usuario import CrearUsuarioView
 from pantallas.api.Servicios.ApiService import ApiService
-from pantallas.api.usuario import obtener_usuario_por_id, obtener_usuarios
-from pantallas.json.usuario_json import cargar_usuarios
+from pantallas.api.usuario import obtener_usuarios
 from pantallas.api.proyectos_api import obtener_proyectos
 from pantallas.proyecto_view import ProyectosView
 from pantallas.TareasView import Tareas_View
@@ -33,6 +34,8 @@ class MainView(ctk.CTk):
 
         self.token = None
 
+        self.proyecto_actual = None
+
         self.usuario_actual = None
 
         # Grid principal
@@ -51,7 +54,7 @@ class MainView(ctk.CTk):
         ApiService.set_token(token)
         # # 🔹 Cargar datos ahora sí
         self.proyectos = obtener_proyectos()
-        # self.usuarios = obtener_usuarios()
+        self.usuarios = obtener_usuarios(token)        
 
         self.create_sidebar()        
         self.show_home()
@@ -170,11 +173,30 @@ class MainView(ctk.CTk):
     def show_perfil(self):
         self.clear_content()
 
-        vista = PerfilView(
-            parent=self.content,
-            usuario=self.usuario_actual
-        )       
+        try:            
+            # 🖼️ Creamos la vista
+            PerfilView(
+                parent=self.content,
+                usuario=self.usuario_actual,
+                token=self.token                
+            )
 
+        except Exception as e:
+            messagebox.showerror(
+                "Error",
+                f"No se pudo cargar el perfil\n\n{str(e)}"
+            )
+        
+
+    def show_asignar_tarea(self, proyecto, tarea):
+        self.clear_content()       
+
+        AsignarTareaView(
+            parent=self.content,
+            usuarios=self.usuarios,
+            tarea=tarea,
+            callback_volver=lambda: self.show_tareas(proyecto)
+        )
 
     def show_tareas(self, proyecto,tarea=None):
         self.clear_content()
@@ -182,8 +204,10 @@ class MainView(ctk.CTk):
             parent=self.content,
             proyecto=proyecto,
             proyectos=self.proyectos,
+            usuarios=self.usuarios,   # 👈 clave
             callback_volver=self.show_proyectos,
             callback_crear_tarea=self.crear_tarea,
+            callback_asignar_tarea=self.show_asignar_tarea,
             tarea=tarea
         )
 

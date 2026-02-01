@@ -2,10 +2,14 @@ import requests
 
 from pantallas.api.Servicios.ApiService import ApiService
 
-def obtener_usuarios():
+def obtener_usuarios(token):
     url = "http://localhost:8000/Usuario/Obtener_Usuarios"
 
-    response = requests.get(url)
+    headers = {
+        "Authorization": f"Bearer {token}"
+    }
+
+    response = requests.get(url, headers=headers)
     response.raise_for_status()
     
     if response.status_code != 200:
@@ -13,7 +17,7 @@ def obtener_usuarios():
 
     data = response.json()
 
-    return data.get("usuario", [])
+    return data.get("usuarios", [])
 
 def obtener_usuario_por_id(usuario_id, token):
     url = f"http://localhost:8000/Usuario/Obtener_Usuario/{usuario_id}"    
