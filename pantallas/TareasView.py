@@ -1,8 +1,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
 from pantallas.AsignarTareaView import AsignarTareaView
-from pantallas.api.tarea_api import obtener_tareas
-from pantallas.json.utilidades_json import guardar_proyectos
+from pantallas.api.tarea_api import eliminar_tarea, obtener_tareas
 from pantallas.Crear_Tarea import CrearTareaView
 
 
@@ -23,6 +22,7 @@ class Tareas_View(ctk.CTkFrame):
         # 🔹 Cargar tareas UNA sola vez
         self.tareas = obtener_tareas(self.proyecto["Proyecto_ID"])
         
+        self.card = {}  # Para almacenar referencias a los cards de tareas
 
         self.pack(fill="both", expand=True)
         self.render()
@@ -98,6 +98,8 @@ class Tareas_View(ctk.CTkFrame):
             )
             card.pack(fill="x", padx=20, pady=10)
 
+            self.card[tarea["Tarea_ID"]] = card
+
             # =====================
             # HEADER
             # =====================
@@ -149,7 +151,7 @@ class Tareas_View(ctk.CTkFrame):
                 command=lambda t=tarea: self.eliminar_tarea(t),
                 fg_color="#b02a2a",
                 hover_color="#8f1f1f",
-                state="disabled" if estado_finalizada else "normal",
+                # state="disabled" if estado_finalizada else "normal",
                 width=110
             ).pack(side="right", padx=5)
 
@@ -195,7 +197,33 @@ class Tareas_View(ctk.CTkFrame):
             callback_volver=self.callback_volver
         )
 
+    def animar_eliminacion(self, tarea_id):
+        card = self.card.get(tarea_id)
+
+        if not card:
+            return
+
+        altura_actual = card.winfo_height()
+
+        def reducir():
+            nonlocal altura_actual
+
+            altura_actual -= 10  # velocidad animación
+
+            if altura_actual <= 0:
+                card.destroy()
+                self.card.pop(tarea_id, None)
+                return
+
+            card.configure(height=altura_actual)
+            card.after(10, reducir) 
+
+        reducir()
+
+
     def eliminar_tarea(self, tarea):
+        tarea_id = tarea["Tarea_ID"]
+
         confirmar = messagebox.askyesno(
             "Eliminar tarea",
             f"¿Seguro que deseas eliminar la tarea:\n\n{tarea['Nombre_Tarea']}?"
@@ -204,14 +232,30 @@ class Tareas_View(ctk.CTkFrame):
         if not confirmar:
             return
 
-        # Eliminar la tarea del proyecto actual
-        self.proyecto["tareas"].remove(tarea)
+        try:
+            # 🧨 eliminar en API
+            eliminar_tarea(tarea_id)
 
-        # Guardar cambios en JSON
-        guardar_proyectos(self.proyectos)
+            # 🧠 eliminar de lista local
+            self.tareas = [
+                t for t in self.tareas
+                if t["Tarea_ID"] != tarea_id
+            ]
 
-        # Volver a renderizar la vista
-        self.render()
+            # 🗑️ eliminar card
+            self.animar_eliminacion(tarea_id)
+            # card_data = self.card.pop(tarea_id, None)
+            # if card_data:
+            #     card_data["card"].destroy()
+
+            messagebox.showinfo("Éxito", "Tarea eliminada correctamente")
+            # 🧼 si no quedan tareas
+            if not self.card:
+                self.render()
+
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+        
 
     def asignar_tarea(self, tarea):
         self.clear_content()

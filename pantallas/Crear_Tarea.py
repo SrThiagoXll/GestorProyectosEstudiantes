@@ -2,10 +2,7 @@ from datetime import datetime
 import customtkinter as ctk
 from tkinter import messagebox
 from tkcalendar import DateEntry
-
-from pantallas.api.tarea_api import crear_tarea
-from pantallas.json.utilidades_json import guardar_proyectos
-
+from pantallas.api.tarea_api import crear_tarea, editar_tarea
 
 class CrearTareaView(ctk.CTkFrame):
 
@@ -19,6 +16,13 @@ class CrearTareaView(ctk.CTkFrame):
 
         self.pack(fill="both", expand=True)
 
+        if self.tarea:
+            self.modo = "EDITAR"
+            self.tarea_id = self.tarea["Tarea_ID"]            
+        else:
+            self.modo = "CREAR"
+            self.proyecto_id = self.proyecto["Proyecto_ID"]
+
         # ================= CONTENEDOR CENTRAL =================
         center = ctk.CTkFrame(self, fg_color="transparent")
         center.pack(expand=True)
@@ -26,7 +30,7 @@ class CrearTareaView(ctk.CTkFrame):
         # ================= TÍTULO =================
         ctk.CTkLabel(
             center,
-            text="📝 Crear Tarea",
+            text='Editar Tarea' if self.modo == 'EDITAR' else"📝 Crear Tarea",
             font=ctk.CTkFont(size=24, weight="bold")
         ).pack(pady=(10, 20))
 
@@ -107,7 +111,7 @@ class CrearTareaView(ctk.CTkFrame):
 
         ctk.CTkButton(
             botones,
-            text="Guardar",
+            text="Actualizar" if self.modo == "EDITAR" else"Guardar",
             width=160,
             command=self.guardar,
             fg_color="#F87C63",
@@ -128,10 +132,17 @@ class CrearTareaView(ctk.CTkFrame):
             self.tarea["Fecha_Final"], "%Y-%m-%d"
         ).date()
 
+        self.tarea_id = self.tarea["Tarea_ID"]
+
+        self.entry_nombre.delete(0, "end")
         self.entry_nombre.insert(0, self.tarea["Nombre_Tarea"])
+
+        self.txt_descripcion.delete("1.0", "end")
         self.txt_descripcion.insert("1.0", self.tarea["Descripción"])
+
         self.entry_inicio.set_date(inicio_date)
         self.entry_fin.set_date(fin_date)
+
         self.combo_estado.set(self.tarea["Estado_Tarea"])
         self.combo_prioridad.set(self.tarea["Prioridad"])
 
@@ -151,11 +162,7 @@ class CrearTareaView(ctk.CTkFrame):
             )
             return
 
-        # 🔹 Asegurar que la lista exista
-        if "tareas" not in self.proyecto:
-            self.proyecto["tareas"] = []
-
-        nueva_tarea = {
+        tarea_data = {
             "Nombre_Tarea": self.entry_nombre.get(),
             "Descripción": self.txt_descripcion.get("1.0", "end").strip(),
             "Fecha_Inicio": inicio.strftime("%Y-%m-%d"),
@@ -164,25 +171,41 @@ class CrearTareaView(ctk.CTkFrame):
             "Prioridad": self.combo_prioridad.get()
         }
 
-        # 🔹 Agregar a la lista local
-        self.proyecto["tareas"].append(nueva_tarea)
-
         try:
-            payload = {
-                **nueva_tarea,
-                "Proyecto_ID": self.proyecto["Proyecto_ID"]
-            }
-            
-            tarea_creada = crear_tarea(self.proyecto["Proyecto_ID"], payload)
-            
+            # 🔵 EDITAR
+            if self.tarea:
+                payload = {
+                    **tarea_data,
+                    "Proyecto_ID": self.proyecto["Proyecto_ID"]
+                }
 
-            self.pack_forget()            
+                editar_tarea(self.tarea_id, payload)
+
+                messagebox.showinfo("Éxito", "Tarea actualizada correctamente")
+
+            # 🟢 CREAR
+            else:
+                if "tareas" not in self.proyecto:
+                    self.proyecto["tareas"] = []
+
+                payload = {
+                    **tarea_data,
+                    "Proyecto_ID": self.proyecto["Proyecto_ID"]
+                }
+
+                tarea_creada = crear_tarea(self.proyecto["Proyecto_ID"], payload)
+
+                # opcional: agregar a lista local
+                self.proyecto["tareas"].append(tarea_creada or tarea_data)
+
+                messagebox.showinfo("Éxito", "Tarea creada correctamente")
+
+            self.pack_forget()
             self.callback_volver()
-            
-            messagebox.showinfo("Éxito", "Tarea creada correctamente")
 
         except Exception as e:
             messagebox.showerror("Error", str(e))
+
 
     def cancelar(self):
         self.pack_forget()

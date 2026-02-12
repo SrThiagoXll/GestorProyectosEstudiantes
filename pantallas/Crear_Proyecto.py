@@ -2,7 +2,7 @@ from datetime import datetime
 import customtkinter as ctk
 from tkinter import messagebox
 from tkcalendar import DateEntry
-from pantallas.api.proyectos_api import crear_proyecto
+from pantallas.api.proyectos_api import crear_proyecto, editar_proyecto
 
 
 class CrearProyectoView(ctk.CTkFrame):
@@ -13,8 +13,16 @@ class CrearProyectoView(ctk.CTkFrame):
         self.proyectos = proyectos
         self.callback_volver = callback_volver
         self.proyecto = proyecto
+        
 
-        self.pack(fill="both", expand=True)
+        self.pack(fill="both", expand=True)        
+        
+        if self.proyecto:
+            self.modo = "EDITAR"
+            self.proyecto_id = self.proyecto["Proyecto_ID"]
+        else:
+            self.modo = "CREAR"
+            self.proyecto_id = None
 
         # ================= CONTENEDOR CENTRAL =================
         center = ctk.CTkFrame(self, fg_color="transparent")
@@ -23,7 +31,7 @@ class CrearProyectoView(ctk.CTkFrame):
         # ================= TÍTULO =================
         ctk.CTkLabel(
             center,
-            text="📝 Crear Proyecto",
+            text=f"{'Editar Proyecto' if self.modo == 'EDITAR' else '📝 Crear Proyecto'}",
             font=ctk.CTkFont(size=24, weight="bold")
         ).pack(pady=(10, 20))
 
@@ -91,15 +99,16 @@ class CrearProyectoView(ctk.CTkFrame):
 
         ctk.CTkButton(
             botones,
-            text="Guardar",
+            text="Actualizar" if self.modo == "EDITAR" else "Guardar",
             width=160,
-            command=self.guardar,
+            command=self.guardar_editar,
             fg_color="#F87C63",
             hover_color="#F4320B"
         ).pack(side="left", padx=12)
 
-        if self.proyecto:
+        if self.modo == "EDITAR":
             self.cargar_datos()
+        
 
     # ================= LÓGICA =================
 
@@ -112,45 +121,51 @@ class CrearProyectoView(ctk.CTkFrame):
             self.proyecto["Fecha_Final"], "%Y-%m-%d"
         ).date()
 
+        self.proyecto_id = self.proyecto["Proyecto_ID"]
+
+        self.entry_nombre.delete(0, "end")
         self.entry_nombre.insert(0, self.proyecto["Nombre_Proyecto"])
+
+        self.txt_descripcion.delete("1.0", "end")
         self.txt_descripcion.insert("1.0", self.proyecto["Descripción"])
-        self.combo_estado.set(self.proyecto["Estado"])
+
         self.entry_inicio.set_date(inicio_date)
         self.entry_fin.set_date(fin_date)
 
-    def guardar(self):
+        self.combo_estado.set(self.proyecto["Estado_Proyecto"])
+
+    def guardar_editar(self):
         if not self.entry_nombre.get():
             messagebox.showerror("Error", "El nombre del proyecto es obligatorio")
             return
 
-        self.proyectos.append({
+        payload = {
             "Nombre_Proyecto": self.entry_nombre.get(),
             "Descripción": self.txt_descripcion.get("1.0", "end").strip(),
             "Fecha_Inicio": self.entry_inicio.get_date().strftime("%Y-%m-%d"),
             "Fecha_Final": self.entry_fin.get_date().strftime("%Y-%m-%d"),
             "Estado_Proyecto": self.combo_estado.get()
-        })
+        }
 
         try:
-            payload = {
-                "Nombre_Proyecto": self.entry_nombre.get(),
-                "Descripción": self.txt_descripcion.get("1.0", "end").strip(),
-                "Fecha_Inicio": self.entry_inicio.get_date().strftime("%Y-%m-%d"),
-                "Fecha_Final": self.entry_fin.get_date().strftime("%Y-%m-%d"),
-                "Estado_Proyecto": self.combo_estado.get()
-            }
-            
-            proyecto_creado = crear_proyecto(payload)
-            messagebox.showinfo("Éxito", "Proyecto creado correctamente")
+            if self.modo == "CREAR":
+                proyecto = crear_proyecto(payload)
+                messagebox.showinfo("Éxito", "Proyecto creado correctamente")
+            else:
+                proyecto = editar_proyecto(self.proyecto_id, payload)
+                messagebox.showinfo("Éxito", "Proyecto actualizado correctamente")
 
-            # si quieres devolver el proyecto creado
-            self.callback_volver(proyecto_creado)
+            self.callback_volver(proyecto)
+            self.destroy()
 
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
+
     def cancelar(self):
         self.pack_forget()
         self.callback_volver()
+
+    
 
     
