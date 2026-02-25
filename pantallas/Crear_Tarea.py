@@ -89,11 +89,11 @@ class CrearTareaView(ctk.CTkFrame):
         fechas.grid_columnconfigure((0, 1), weight=1)
 
         ctk.CTkLabel(fechas, text="Fecha inicio").grid(row=0, column=0, sticky="w")
-        self.entry_inicio = DateEntry(fechas, width=14)
+        self.entry_inicio = DateEntry(fechas, font=("Segoe UI", 14))
         self.entry_inicio.grid(row=1, column=0, sticky="w", pady=(4, 0))
 
         ctk.CTkLabel(fechas, text="Fecha final").grid(row=0, column=1, sticky="w")
-        self.entry_fin = DateEntry(fechas, width=14)
+        self.entry_fin = DateEntry(fechas, font=("Segoe UI", 14))
         self.entry_fin.grid(row=1, column=1, sticky="w", pady=(4, 0))
 
         # ================= BOTONES =================

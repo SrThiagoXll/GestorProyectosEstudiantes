@@ -1,7 +1,8 @@
 import customtkinter as ctk
-
 import customtkinter as ctk
 from pantallas.api.tarea_api import obtener_tareas_usuario
+from pantallas.Crear_Usuario import CrearUsuarioView
+
 
 
 class PerfilView(ctk.CTkFrame):
@@ -13,6 +14,18 @@ class PerfilView(ctk.CTkFrame):
 
         self.crear_contenido()
 
+    def abrir_crear_usuario(self):
+        self.pack_forget()
+
+        CrearUsuarioView(
+            parent=self.master,
+            usuarios=[],  # aquí puedes pasar la lista real si la tienes
+            callback_volver=self.volver_a_perfil
+        )
+
+    def volver_a_perfil(self):
+        self.pack(fill="both", expand=True) 
+
     # =========================
     # HEADER (REDONDEADO)
     # =========================
@@ -20,27 +33,38 @@ class PerfilView(ctk.CTkFrame):
         card = ctk.CTkFrame(self, corner_radius=15)
         card.pack(fill="x", pady=(0, 20), padx=20)
 
-        ctk.CTkLabel(
-            card,
-            text="👤 Perfil",
-            font=("Arial", 20, "bold")
-        ).pack(anchor="w", padx=15, pady=(10, 5))
+        # 🔹 Contenedor superior (para alinear izquierda y derecha)
+        top_frame = ctk.CTkFrame(card, fg_color="transparent")
+        top_frame.pack(fill="x", padx=15, pady=(10, 5))
 
+        # 👤 Nombre usuario (izquierda)
+        ctk.CTkLabel(
+            top_frame,
+            text=f"👤 {self.usuario['Nombre_Usuario']}",
+            font=("Arial", 20, "bold")
+        ).pack(side="left")
+
+        # 🔐 Botón solo si es ADM
+        if self.usuario.get("Rol") == "ADM":
+            ctk.CTkButton(
+                top_frame,
+                text="Crear Usuario",
+                fg_color="#F87C63",
+                hover_color="#F4320B",
+                command=self.abrir_crear_usuario
+            ).pack(side="right")
+
+        # Nombre completo
         ctk.CTkLabel(
             card,
             text=self.usuario["Nombre_Completo"],
             font=("Arial", 16)
         ).pack(anchor="w", padx=15)
 
+        # Correo
         ctk.CTkLabel(
             card,
             text=self.usuario["Correo"],
-            text_color="gray"
-        ).pack(anchor="w", padx=15)
-
-        ctk.CTkLabel(
-            card,
-            text=f"Rol: {self.usuario['Rol']}",
             text_color="gray"
         ).pack(anchor="w", padx=15, pady=(0, 10))
 
@@ -135,7 +159,7 @@ class PerfilView(ctk.CTkFrame):
         fecha = tarea.get("Fecha_Vencimiento", "Sin fecha")
         ctk.CTkLabel(
             card,
-            text=f"📅 Vence: {fecha}",
+            text=f"📅 Vence: {fecha}",            
             text_color="#555"
         ).grid(row=2, column=0, sticky="w", padx=15, pady=(2, 10))
 

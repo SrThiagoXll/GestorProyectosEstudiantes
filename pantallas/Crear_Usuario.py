@@ -68,7 +68,7 @@ class CrearUsuarioView(ctk.CTkFrame):
         # ================= ROL =================
         self.combo_rol = ctk.CTkComboBox(
             form,
-            values=["Administrador", "Usuario", "Invitado"],
+            values=["ADM", "Usuario", "Invitado"],
             height=36
         )
         self.combo_rol.set("Usuario")

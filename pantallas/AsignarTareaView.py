@@ -54,12 +54,12 @@ class AsignarTareaView(ctk.CTkFrame):
         
         # Fecha inicio
         ctk.CTkLabel(card, text="Fecha de inicio").pack(anchor="w", padx=20, pady=(15, 5))
-        self.fecha_inicio = DateEntry(card, date_pattern="yyyy-mm-dd")
+        self.fecha_inicio = DateEntry(card,font=("Segoe UI", 14), date_pattern="yyyy-mm-dd")
         self.fecha_inicio.pack(fill="x", padx=20)
 
         # Fecha vencimiento
         ctk.CTkLabel(card, text="Fecha de vencimiento").pack(anchor="w", padx=20, pady=(15, 5))
-        self.fecha_vencimiento = DateEntry(card, date_pattern="yyyy-mm-dd")
+        self.fecha_vencimiento = DateEntry(card,font=("Segoe UI", 14), date_pattern="yyyy-mm-dd")
         self.fecha_vencimiento.pack(fill="x", padx=20)        
 
         # Botones

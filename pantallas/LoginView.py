@@ -17,51 +17,95 @@ class LoginView(ctk.CTkFrame):
 
         self.pack(fill="both", expand=True)
 
-        center = ctk.CTkFrame(self, fg_color="transparent")
-        center.pack(expand=True)
+        # FRAME CENTRAL
+        center = ctk.CTkFrame(self, width=350, height=420, corner_radius=15)
+        center.place(relx=0.5, rely=0.5, anchor="center")
 
-        ctk.CTkLabel(
+        # TÍTULO
+        self.lbl_title = ctk.CTkLabel(
             center,
             text="🔐 Iniciar Sesión",
-            font=ctk.CTkFont(size=24, weight="bold")
-        ).pack(pady=20)
+            font=ctk.CTkFont(size=26, weight="bold")
+        )
+        self.lbl_title.place(relx=0.5, y=50, anchor="center")
 
+        # ENTRY USUARIO
         self.entry_usuario = ctk.CTkEntry(
             center,
             placeholder_text="Usuario",
             width=280,
-            height=38
+            height=40,
+            corner_radius=8
         )
-        self.entry_usuario.pack(pady=10)
+        self.entry_usuario.place(relx=0.5, y=120, anchor="center")
 
+        # FRAME PASSWORD (para que quede perfecto)
+        self.password_frame = ctk.CTkFrame(
+            center,            
+            width=280,
+            height=40,
+            fg_color="#ffffff"
+        )
+        self.password_frame.place(relx=0.5, y=180, anchor="center")
+
+        # ENTRY PASSWORD
         self.entry_password = ctk.CTkEntry(
-            center,
+            self.password_frame,
             placeholder_text="Contraseña",
             show="*",
+            fg_color="#FFFFFF",
             width=280,
-            height=38
+            height=40,
+            corner_radius=8
         )
-        self.entry_password.pack(pady=10)
+        self.entry_password.place(x=0, y=0)
 
-        ctk.CTkButton(
+        # BOTÓN OJO (alineado perfecto dentro del entry)
+        self.btn_eye = ctk.CTkButton(
+            self.password_frame,
+            text="👁",
+            width=25,
+            height=25,
+            fg_color="transparent",
+            hover_color="#FFFFFF",
+            text_color="gray",
+            command=self.toggle_password
+        )
+        self.btn_eye.place(x=245, y=7)  # alineado exacto dentro del entry
+
+        # BOTÓN INGRESAR
+        self.btn_login = ctk.CTkButton(
             center,
             text="Ingresar",
             width=280,
-            height=40,
+            height=45,
+            corner_radius=10,
             fg_color="#F87C63",
             hover_color="#F4320B",
             command=self.login
-        ).pack(pady=20)
+        )
+        self.btn_login.place(relx=0.5, y=250, anchor="center")
 
-        ctk.CTkButton(
+        # BOTÓN REGISTRARSE
+        self.btn_register = ctk.CTkButton(
             center,
             text="Registrarse",
             width=280,
-            height=40,
+            height=45,
+            corner_radius=10,
             fg_color="#F87C63",
             hover_color="#F4320B",
             command=self.registrarse
-        ).pack(pady=(10, 0))
+        )
+        self.btn_register.place(relx=0.5, y=310, anchor="center")
+
+    def toggle_password(self):
+        if self.entry_password.cget("show") == "":
+            self.entry_password.configure(show="*")
+            self.btn_eye.configure(text="👁")
+        else:
+            self.entry_password.configure(show="")
+            self.btn_eye.configure(text="🙈")
 
     def registrarse(self):
         self.pack_forget()
