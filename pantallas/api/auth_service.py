@@ -1,7 +1,5 @@
 import requests
 
-import requests
-
 class AuthService:
 
     def login(self, username, password):

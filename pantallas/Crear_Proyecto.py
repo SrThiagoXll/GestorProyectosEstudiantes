@@ -7,16 +7,17 @@ from pantallas.api.proyectos_api import crear_proyecto, editar_proyecto
 
 class CrearProyectoView(ctk.CTkFrame):
 
-    def __init__(self, parent, proyectos, callback_volver,proyecto=None):
+    def __init__(self, parent, proyectos, callback_volver, proyecto=None):
         super().__init__(parent)
+
         self.parent = parent
         self.proyectos = proyectos
         self.callback_volver = callback_volver
         self.proyecto = proyecto
-        
 
-        self.pack(fill="both", expand=True)        
-        
+        self.pack(fill="both", expand=True)
+
+        # ================= MODO =================
         if self.proyecto:
             self.modo = "EDITAR"
             self.proyecto_id = self.proyecto["Proyecto_ID"]
@@ -26,89 +27,93 @@ class CrearProyectoView(ctk.CTkFrame):
 
         # ================= CONTENEDOR CENTRAL =================
         center = ctk.CTkFrame(self, fg_color="transparent")
-        center.pack(expand=True)
+        center.place(relx=0, rely=0, relwidth=1, relheight=1)
 
         # ================= TÍTULO =================
-        ctk.CTkLabel(
+        titulo = ctk.CTkLabel(
             center,
-            text=f"{'Editar Proyecto' if self.modo == 'EDITAR' else '📝 Crear Proyecto'}",
+            text="Editar Proyecto" if self.modo == "EDITAR" else "📝 Crear Proyecto",
             font=ctk.CTkFont(size=24, weight="bold")
-        ).pack(pady=(10, 20))
+        )
+        titulo.place(relx=0.5, rely=0.08, anchor="center")
 
-        # ================= FRAME FORM =================
-        form = ctk.CTkFrame(center, width=650, height=340)
-        form.pack()
-        form.pack_propagate(False)
+        # ================= FORMULARIO =================
+        form = ctk.CTkFrame(center, width=650, height=360)
+        form.place(relx=0.5, rely=0.45, anchor="center")
 
         # ================= NOMBRE =================
         self.entry_nombre = ctk.CTkEntry(
             form,
             placeholder_text="Nombre del proyecto",
-            height=38
+            height=38,
+            width=610
         )
-        self.entry_nombre.pack(fill="x", padx=20, pady=(25, 12))
+        self.entry_nombre.place(x=20, y=25)
 
         # ================= DESCRIPCIÓN =================
-        ctk.CTkLabel(
+        label_desc = ctk.CTkLabel(
             form,
             text="Descripción",
             font=("Arial", 12),
             text_color="gray"
-        ).pack(anchor="w", padx=20)
+        )
+        label_desc.place(x=20, y=75)
+
         self.txt_descripcion = ctk.CTkTextbox(
             form,
-            height=110
+            height=110,
+            width=610
         )
-        self.txt_descripcion.pack(fill="x", padx=20, pady=(0, 12))
+        self.txt_descripcion.place(x=20, y=95)
 
         # ================= ESTADO =================
         self.combo_estado = ctk.CTkComboBox(
             form,
             values=["Pendiente", "En progreso", "Finalizado"],
-            height=36
+            height=36,
+            width=610
         )
         self.combo_estado.set("Pendiente")
-        self.combo_estado.pack(fill="x", padx=20, pady=(0, 18))
+        self.combo_estado.place(x=20, y=220)
 
         # ================= FECHAS =================
-        fechas = ctk.CTkFrame(form, fg_color="transparent")
-        fechas.pack(fill="x", padx=20)
+        fechas = ctk.CTkFrame(form, fg_color="transparent", width=610, height=70)
+        fechas.place(x=20, y=270)
 
-        fechas.grid_columnconfigure((0, 1), weight=1)
+        ctk.CTkLabel(fechas, text="Inicio").place(x=0, y=0)
+        self.entry_inicio = DateEntry(fechas, font=("Segoe UI", 12))
+        self.entry_inicio.place(x=0, y=25)
 
-        ctk.CTkLabel(fechas, text="Inicio").grid(row=0, column=0, sticky="w")
-        self.entry_inicio = DateEntry(fechas, font=("Segoe UI", 14))
-        self.entry_inicio.grid(row=1, column=0, sticky="w", pady=(4, 0))
-
-        ctk.CTkLabel(fechas, text="Fin").grid(row=0, column=1, sticky="w")
-        self.entry_fin = DateEntry(fechas, font=("Segoe UI", 14))
-        self.entry_fin.grid(row=1, column=1, sticky="w", pady=(4, 0))
+        ctk.CTkLabel(fechas, text="Fin").place(x=320, y=0)
+        self.entry_fin = DateEntry(fechas, font=("Segoe UI", 12))
+        self.entry_fin.place(x=320, y=25)
 
         # ================= BOTONES =================
-        botones = ctk.CTkFrame(center, fg_color="transparent")
-        botones.pack(pady=25)
+        botones = ctk.CTkFrame(center, fg_color="transparent", width=400, height=50)
+        botones.place(relx=0.5, rely=0.85, anchor="center")
 
-        ctk.CTkButton(
+        btn_cancelar = ctk.CTkButton(
             botones,
             text="Cancelar",
             width=160,
             fg_color="#7a7a7a",
             hover_color="#F4320B",
             command=self.cancelar
-        ).pack(side="left", padx=12)
+        )
+        btn_cancelar.place(x=0, y=0)
 
-        ctk.CTkButton(
+        btn_guardar = ctk.CTkButton(
             botones,
             text="Actualizar" if self.modo == "EDITAR" else "Guardar",
             width=160,
             command=self.guardar_editar,
             fg_color="#F87C63",
             hover_color="#F4320B"
-        ).pack(side="left", padx=12)
+        )
+        btn_guardar.place(x=200, y=0)
 
         if self.modo == "EDITAR":
             self.cargar_datos()
-        
 
     # ================= LÓGICA =================
 
@@ -120,8 +125,6 @@ class CrearProyectoView(ctk.CTkFrame):
         fin_date = datetime.strptime(
             self.proyecto["Fecha_Final"], "%Y-%m-%d"
         ).date()
-
-        self.proyecto_id = self.proyecto["Proyecto_ID"]
 
         self.entry_nombre.delete(0, "end")
         self.entry_nombre.insert(0, self.proyecto["Nombre_Proyecto"])
@@ -135,6 +138,7 @@ class CrearProyectoView(ctk.CTkFrame):
         self.combo_estado.set(self.proyecto["Estado_Proyecto"])
 
     def guardar_editar(self):
+
         if not self.entry_nombre.get():
             messagebox.showerror("Error", "El nombre del proyecto es obligatorio")
             return
@@ -161,11 +165,7 @@ class CrearProyectoView(ctk.CTkFrame):
         except Exception as e:
             messagebox.showerror("Error", str(e))
 
-
     def cancelar(self):
-        self.pack_forget()
+        self.destroy()
         self.callback_volver()
-
-    
-
     

@@ -1,6 +1,6 @@
 import customtkinter as ctk
 from tkinter import messagebox
-from pantallas.api.usuario import crear_usuario
+from pantallas.api.usuario import crear_usuario, editar_usuario
 
 
 
@@ -13,6 +13,7 @@ class CrearUsuarioView(ctk.CTkFrame):
         self.usuarios = usuarios
         self.callback_volver = callback_volver
         self.usuario = usuario
+        
 
         self.pack(fill="both", expand=True)
 
@@ -23,7 +24,7 @@ class CrearUsuarioView(ctk.CTkFrame):
         # ================= TÍTULO =================
         ctk.CTkLabel(
             center,
-            text="👤 Crear Usuario" if not usuario else "✏️ Editar Usuario",
+            text="👤 Crear Usuario" if not self.usuario else "✏️ Editar Usuario",
             font=ctk.CTkFont(size=24, weight="bold")
         ).pack(pady=(10, 20))
 
@@ -105,7 +106,7 @@ class CrearUsuarioView(ctk.CTkFrame):
         self.entry_nombre_usuario.insert(0, self.usuario["Nombre_Usuario"])
         self.entry_nombre_completo.insert(0, self.usuario["Nombre_Completo"])
         self.entry_correo.insert(0, self.usuario["Correo"])
-        self.entry_contraseña.insert(0, self.usuario["Contraseña"])
+        #self.entry_contraseña.insert(0, self.usuario["Contraseña"])
         self.combo_rol.set(self.usuario["Rol"])
 
         # No permitir cambiar username en edición
@@ -119,22 +120,11 @@ class CrearUsuarioView(ctk.CTkFrame):
         self.contraseña = self.entry_contraseña.get()
         self.rol = self.combo_rol.get()
 
-        # ================= VALIDACIONES =================
         if not all([self.nombre_usuario, self.nombre_completo, self.correo, self.contraseña, self.rol]):
             messagebox.showerror("Error", "Todos los campos son obligatorios")
             return        
 
-        if not self.usuario:
-            # Validar únicos
-            for u in self.usuarios:
-                if u["Nombre_Usuario"] == self.nombre_usuario:
-                    messagebox.showerror("Error", "El nombre de usuario ya existe")
-                    return
-                if u["Correo"] == self.correo:
-                    messagebox.showerror("Error", "El correo ya existe")
-                    return
-                
-        pyload = {
+        payload = {
             "Nombre_Usuario": self.nombre_usuario,
             "Nombre_Completo": self.nombre_completo,
             "Correo": self.correo,
@@ -142,13 +132,38 @@ class CrearUsuarioView(ctk.CTkFrame):
             "Rol": self.rol
         }
 
-        crear_usuario(pyload)
-        messagebox.showinfo(
-            "Éxito",
-            f"Usuario creado correctamente: {self.nombre_usuario}"
-        )
+        # =========================
+        # CREAR
+        # =========================
+        if not self.usuario:
 
-         # Guardar cambios en JSON
+            for u in self.usuarios:
+                if u["Nombre_Usuario"] == self.nombre_usuario:
+                    messagebox.showerror("Error", "El nombre de usuario ya existe")
+                    return
+                if u["Correo"] == self.correo:
+                    messagebox.showerror("Error", "El correo ya existe")
+                    return
+
+            crear_usuario(payload)
+
+            messagebox.showinfo(
+                "Éxito",
+                f"Usuario creado correctamente: {self.nombre_usuario}"
+            )
+
+        # =========================
+        # EDITAR
+        # =========================
+        else:            
+
+            editar_usuario(self.usuario["Usuario_ID"], payload)
+
+            messagebox.showinfo(
+                "Éxito",
+                f"Usuario actualizado correctamente: {self.nombre_usuario}"
+            )
+
         self.pack_forget()
         self.callback_volver()
 

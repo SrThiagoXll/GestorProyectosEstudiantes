@@ -1,11 +1,10 @@
+import json
+import os
+
 import customtkinter as ctk
 from tkinter import messagebox
 
 from pantallas.api.auth_service import AuthService
-from pantallas.api.auth_session import AuthSession
-from pantallas.json.usuario_json import validar_login
-
-
 
 class LoginView(ctk.CTkFrame):
 
@@ -35,7 +34,7 @@ class LoginView(ctk.CTkFrame):
             placeholder_text="Usuario",
             width=280,
             height=40,
-            corner_radius=8
+            corner_radius=0,
         )
         self.entry_usuario.place(relx=0.5, y=120, anchor="center")
 
@@ -56,7 +55,7 @@ class LoginView(ctk.CTkFrame):
             fg_color="#FFFFFF",
             width=280,
             height=40,
-            corner_radius=8
+            corner_radius=0
         )
         self.entry_password.place(x=0, y=0)
 
@@ -72,6 +71,20 @@ class LoginView(ctk.CTkFrame):
             command=self.toggle_password
         )
         self.btn_eye.place(x=245, y=7)  # alineado exacto dentro del entry
+
+        # Checkbox recordar
+        self.recordar_var = ctk.BooleanVar()
+        self.chk_recordar = ctk.CTkCheckBox(
+            center,
+            text="Recordarme",
+            variable=self.recordar_var,
+            hover_color="#0B8BF4",
+            fg_color="#0B8BF4",
+            text_color="gray",
+            checkbox_height=18,
+            checkbox_width=18
+        )
+        self.chk_recordar.place(relx=0.1, rely=0.48)
 
         # BOTÓN INGRESAR
         self.btn_login = ctk.CTkButton(
@@ -114,20 +127,41 @@ class LoginView(ctk.CTkFrame):
 
     def login(self):
 
-        result = AuthService().login(
-            self.entry_usuario.get(),
-            self.entry_password.get()
-        )
+        username = self.entry_usuario.get().strip()
+        password = self.entry_password.get().strip()
 
-        token = result.get("access_token")
-        usuario = result.get("usuario")
+        if not username or not password:
+            messagebox.showwarning(
+                "Campos requeridos",
+                "Debes ingresar usuario y contraseña"
+            )
+            return
 
-        if not token or not usuario:
+        result = AuthService().login(username, password)
+
+        if not result["success"]:
             messagebox.showerror(
                 "Error de login",
                 result.get("message", "Login inválido")
             )
             return
 
+        token = result["access_token"]
+        usuario = result["usuario"]
+
+        # Guardar token si está activado "Recordarme"
+        if hasattr(self, "recordar_var") and self.recordar_var.get():
+
+            ruta = os.path.join(os.getenv("APPDATA"), "MiApp")
+            os.makedirs(ruta, exist_ok=True)
+
+            archivo = os.path.join(ruta, "session.json")
+
+            with open(archivo, "w") as f:
+                json.dump({"token": token}, f)
+
+        # Ocultar login
         self.pack_forget()
+
+        # Enviar datos al sistema principal
         self.callback_login_ok(token, usuario)

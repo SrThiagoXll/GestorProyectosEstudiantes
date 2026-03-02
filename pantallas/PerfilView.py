@@ -1,5 +1,6 @@
 import customtkinter as ctk
 import customtkinter as ctk
+from pantallas.Gestion_usuarios import GestionUsuariosView
 from pantallas.api.tarea_api import obtener_tareas_usuario
 from pantallas.Crear_Usuario import CrearUsuarioView
 
@@ -9,10 +10,20 @@ class PerfilView(ctk.CTkFrame):
     def __init__(self, parent, usuario, token):
         super().__init__(parent)
         self.usuario = usuario
-        self.token = token
+        self.token = token    
+        
         self.pack(fill="both", expand=True)
 
         self.crear_contenido()
+
+    def abrir_gestion_usuarios(self):
+        self.pack_forget()        
+
+        GestionUsuariosView(
+            parent=self.master,
+            token=self.token,
+            callback_volver=self.volver_a_perfil
+        )
 
     def abrir_crear_usuario(self):
         self.pack_forget()
@@ -45,13 +56,13 @@ class PerfilView(ctk.CTkFrame):
         ).pack(side="left")
 
         # 🔐 Botón solo si es ADM
-        if self.usuario.get("Rol") == "ADM":
+        if self.usuario.get("Rol") == "Adm":
             ctk.CTkButton(
                 top_frame,
-                text="Crear Usuario",
+                text="⚙ Gestionar Usuarios",
                 fg_color="#F87C63",
                 hover_color="#F4320B",
-                command=self.abrir_crear_usuario
+                command=self.abrir_gestion_usuarios
             ).pack(side="right")
 
         # Nombre completo

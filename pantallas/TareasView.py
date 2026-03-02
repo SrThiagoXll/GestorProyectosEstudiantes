@@ -7,220 +7,208 @@ from pantallas.Crear_Tarea import CrearTareaView
 
 class Tareas_View(ctk.CTkFrame):
 
-    def __init__(self, parent, proyecto, proyectos, usuarios, callback_volver, callback_crear_tarea, callback_asignar_tarea=None, tarea=None):
+    def __init__(self, parent, proyecto, proyectos, usuarios,
+                 callback_volver, callback_crear_tarea,
+                 callback_asignar_tarea=None, tarea=None):
+
         super().__init__(parent)
 
         self.parent = parent
         self.proyecto = proyecto
         self.proyectos = proyectos
-        self.usuarios = usuarios        
+        self.usuarios = usuarios
         self.callback_volver = callback_volver
         self.callback_crear_tarea = callback_crear_tarea
         self.callback_asignar_tarea = callback_asignar_tarea
-        self.tarea = tarea        
+        self.tarea = tarea
 
-        # 🔹 Cargar tareas UNA sola vez
         self.tareas = obtener_tareas(self.proyecto["Proyecto_ID"])
-        
-        self.card = {}  # Para almacenar referencias a los cards de tareas
+        self.cards = {}
 
-        self.pack(fill="both", expand=True)
+        self.place(relwidth=1, relheight=1)
+
         self.render()
 
     # ================= RENDER PRINCIPAL =================
     def render(self):
         self.clear()
 
-        # ---------- HEADER ----------
-        header = ctk.CTkFrame(self)
-        header.pack(fill="x", padx=20, pady=10)
+        # HEADER
+        self.header = ctk.CTkFrame(self, fg_color="transparent")
+        self.header.place(relx=0, rely=0, relwidth=1, relheight=0.12)
 
-        ctk.CTkLabel(
-            header,
+        titulo = ctk.CTkLabel(
+            self.header,
             text=f"✅ {self.proyecto['Nombre_Proyecto']}",
             font=ctk.CTkFont(size=20, weight="bold")
-        ).pack(side="left")
+        )
+        titulo.place(relx=0.02, rely=0.3)
 
-        ctk.CTkButton(
-            header,
+        btn_volver = ctk.CTkButton(
+            self.header,
             text="⬅ Volver a proyectos",
             command=self.callback_volver,
             hover_color="#F87C63",
             fg_color="#F4320B"
-        ).pack(side="right")
+        )
+        btn_volver.place(relx=0.78, rely=0.25, relwidth=0.18)
 
-        # ---------- BODY ----------
+        # BODY
         self.body = ctk.CTkFrame(self, fg_color="transparent")
-        self.body.pack(fill="both", expand=True, padx=20, pady=10)
+        self.body.place(relx=0, rely=0.13, relwidth=1, relheight=0.87)
 
         if not self.tareas:
-            self.mostrar_sin_tareas(self.body)
+            self.mostrar_sin_tareas()
         else:
-            self.mostrar_tareas(self.body)
+            self.mostrar_tareas()
 
     # ================= SIN TAREAS =================
-    def mostrar_sin_tareas(self, parent):
-        ctk.CTkLabel(
-            parent,
+    def mostrar_sin_tareas(self):
+
+        label = ctk.CTkLabel(
+            self.body,
             text="Este proyecto no tiene tareas aún",
             font=ctk.CTkFont(size=14)
-        ).pack(pady=20)
+        )
+        label.place(relx=0.5, rely=0.3, anchor="center")
 
-        ctk.CTkButton(
-            parent,
+        btn = ctk.CTkButton(
+            self.body,
             text="➕ Crear tarea",
-            width=200,
             command=lambda: self.callback_crear_tarea(self.proyecto),
             fg_color="#F87C63",
             hover_color="#F4320B"
-        ).pack()
-
-    def volver_a_tareas(self):
-        self.refrescar_tareas()
+        )
+        btn.place(relx=0.5, rely=0.4, relwidth=0.25, anchor="center")
 
     # ================= LISTADO =================
-    def mostrar_tareas(self, parent):
-        
-        for widget in parent.winfo_children():
+    def mostrar_tareas(self):
+
+        for widget in self.body.winfo_children():
             widget.destroy()
 
-        if not self.tareas:
-            self.mostrar_sin_tareas(parent)
-            return
+        columnas = 2
+        ancho_card = 0.46      # 🔥 más ancho
+        altura_card = 0.30     # altura equilibrada
+        espacio_x = 0.04
+        espacio_y = 0.05
 
-        for tarea in self.tareas:
+        margen_inicial_x = (1 - (columnas * ancho_card + (columnas - 1) * espacio_x)) / 2
+
+        for i, tarea in enumerate(self.tareas):
+
+            fila = i // columnas
+            columna = i % columnas
+
+            relx_position = margen_inicial_x + columna * (ancho_card + espacio_x)
+            rely_position = 0.03 + fila * (altura_card + espacio_y)
+
             card = ctk.CTkFrame(
                 self.body,
-                corner_radius=0,
                 fg_color="#ffffff",
-                border_width=1,
-                border_color="#dcdcdc"
+                corner_radius=15
             )
-            card.pack(fill="x", padx=20, pady=10)
+            card.place(
+                relx=relx_position,
+                rely=rely_position,
+                relwidth=ancho_card,
+                relheight=altura_card
+            )
 
-            self.card[tarea["Tarea_ID"]] = card
+            self.cards[tarea["Tarea_ID"]] = card
 
-            # =====================
             # HEADER
-            # =====================
-            header = ctk.CTkFrame(card, corner_radius=0, fg_color="#f5f5f5")
-            header.pack(fill="x")
+            header = ctk.CTkFrame(card, fg_color="#f5f5f5")
+            header.place(relx=0, rely=0, relwidth=1, relheight=0.25)
 
             ctk.CTkLabel(
                 header,
                 text=tarea["Nombre_Tarea"],
-                font=ctk.CTkFont(size=15, weight="bold")
-            ).pack(anchor="w", padx=15, pady=10)
+                font=ctk.CTkFont(size=14, weight="bold")
+            ).place(relx=0.04, rely=0.3)
 
-            # =====================
-            # CUERPO
-            # =====================
-            body = ctk.CTkFrame(card, corner_radius=0, fg_color="transparent")
-            body.pack(fill="x", pady=5)
-
+            # DESCRIPCIÓN
             ctk.CTkLabel(
-                body,
-                text=f'Descripción: {tarea["Descripción"]}',
-                wraplength=700,
+                card,
+                text=tarea["Descripción"],
+                wraplength=500,
                 justify="left"
-            ).pack(anchor="w", padx=15, pady=(5, 10))
+            ).place(relx=0.04, rely=0.32)
 
-            ctk.CTkLabel(
-                body,
-                text=f'Prioridad: {tarea["Prioridad"]}'
-            ).pack(anchor="w", padx=15)
+            # ctk.CTkLabel(
+            #     card,
+            #     text=f'Prioridad: {tarea["Prioridad"]}'
+            # ).place(relx=0.04, rely=0.65)
 
-            estado_finalizada = tarea["Estado_Tarea"] == "Finalizada"
+            # ctk.CTkLabel(
+            #     card,
+            #     text=f'Estado: {tarea["Estado_Tarea"]}',
+            #     font=ctk.CTkFont(size=11, slant="italic"),
+            #     text_color="gray"
+            # ).place(relx=0.04, rely=0.75)
 
-            ctk.CTkLabel(
-                body,
-                text=f'Estado: {tarea["Estado_Tarea"]}',
-                font=ctk.CTkFont(size=12, slant="italic"),
-                text_color="gray"
-            ).pack(anchor="w", padx=15, pady=(0, 10))
-
-            # =====================
-            # ACCIONES
-            # =====================
-            acciones = ctk.CTkFrame(card, corner_radius=0, fg_color="transparent")
-            acciones.pack(fill="x", padx=10, pady=(0, 10))
+            # BOTONES (alineados a la derecha correctamente)
+            ctk.CTkButton(
+                card,
+                text="📌",
+                width=35,
+                fg_color="#4CAF50",
+                hover_color="#3e8e41",
+                command=lambda t=tarea: self.callback_asignar_tarea(self.proyecto, t)
+            ).place(relx=0.70, rely=0.78)
 
             ctk.CTkButton(
-                acciones,
-                text="🗑️ Eliminar",
-                command=lambda t=tarea: self.eliminar_tarea(t),
-                fg_color="#b02a2a",
-                hover_color="#8f1f1f",
-                # state="disabled" if estado_finalizada else "normal",
-                width=110
-            ).pack(side="right", padx=5)
-
-            ctk.CTkButton(
-                acciones,
-                text="✏️ Editar",
-                command=lambda t=tarea: self.editar_tarea(t),
+                card,
+                text="✏️",
+                width=35,
                 fg_color="#FAA18F",
                 hover_color="#F87C63",
-                width=100
-            ).pack(side="right", padx=5)
+                command=lambda t=tarea: self.editar_tarea(t)
+            ).place(relx=0.80, rely=0.78)
 
             ctk.CTkButton(
-                acciones,
-                text="📌 Asignar",
-                command=lambda t=tarea: self.callback_asignar_tarea(self.proyecto, t),
-                width=100
-            ).pack(side="right", padx=5)
+                card,
+                text="🗑️",
+                width=35,
+                fg_color="#b02a2a",
+                hover_color="#8f1f1f",
+                command=lambda t=tarea: self.eliminar_tarea(t)
+            ).place(relx=0.90, rely=0.78)
 
-        # ---------- BOTÓN FINAL ----------
-        ctk.CTkButton(
-            parent,
+        # BOTÓN FINAL
+        total_filas = (len(self.tareas) + columnas - 1) // columnas
+
+        btn_final = ctk.CTkButton(
+            self.body,
             text="➕ Agregar otra tarea",
-            width=220,
             command=lambda: self.callback_crear_tarea(self.proyecto),
             fg_color="#F87C63",
             hover_color="#F4320B"
-        ).pack(pady=25)
+        )
+        btn_final.place(
+            relx=0.5,
+            rely=0.05 + total_filas * (altura_card + espacio_y),
+            relwidth=0.35,
+            anchor="n"
+        )
 
-
+    # ================= REFRESH =================
     def refrescar_tareas(self):
         self.tareas = obtener_tareas(self.proyecto["Proyecto_ID"])
-        self.mostrar_tareas(self.body)
+        self.mostrar_tareas()
 
-
+    # ================= EDITAR =================
     def editar_tarea(self, tarea):
-        self.pack_forget()
+        self.place_forget()
         CrearTareaView(
             parent=self.parent,
             proyectos=self.proyectos,
-            proyecto=self.proyecto,   # 🔥 proyecto actual
-            tarea=tarea,              # 🔥 tarea a editar
+            proyecto=self.proyecto,
+            tarea=tarea,
             callback_volver=self.callback_volver
         )
 
-    def animar_eliminacion(self, tarea_id):
-        card = self.card.get(tarea_id)
-
-        if not card:
-            return
-
-        altura_actual = card.winfo_height()
-
-        def reducir():
-            nonlocal altura_actual
-
-            altura_actual -= 10  # velocidad animación
-
-            if altura_actual <= 0:
-                card.destroy()
-                self.card.pop(tarea_id, None)
-                return
-
-            card.configure(height=altura_actual)
-            card.after(10, reducir) 
-
-        reducir()
-
-
+    # ================= ELIMINAR =================
     def eliminar_tarea(self, tarea):
         tarea_id = tarea["Tarea_ID"]
 
@@ -233,39 +221,21 @@ class Tareas_View(ctk.CTkFrame):
             return
 
         try:
-            # 🧨 eliminar en API
             eliminar_tarea(tarea_id)
 
-            # 🧠 eliminar de lista local
             self.tareas = [
                 t for t in self.tareas
                 if t["Tarea_ID"] != tarea_id
             ]
 
-            # 🗑️ eliminar card
-            self.animar_eliminacion(tarea_id)
-            # card_data = self.card.pop(tarea_id, None)
-            # if card_data:
-            #     card_data["card"].destroy()
+            self.render()
 
             messagebox.showinfo("Éxito", "Tarea eliminada correctamente")
-            # 🧼 si no quedan tareas
-            if not self.card:
-                self.render()
 
         except Exception as e:
             messagebox.showerror("Error", str(e))
-        
 
-    def asignar_tarea(self, tarea):
-        self.clear_content()
-        AsignarTareaView(
-            parent=self.parent,
-            usuarios=self.usuarios,
-            tarea=tarea,
-            callback_volver=lambda: self.show_tareas(self.proyecto)
-        ).pack(fill="both", expand=True)    
-
+    # ================= LIMPIAR =================
     def clear(self):
         for widget in self.winfo_children():
             widget.destroy()
